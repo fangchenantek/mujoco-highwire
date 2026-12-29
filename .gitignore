@@ -1,0 +1,21 @@
+node_modules/
+output/
+__pycache__/
+.venv/
+.npm-cache/
+*.py[cod]
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Single-file builds are distributed as release assets.
+/*.html
+
+# Local work log and superseded animation / two-motor prototypes.
+/progress.md
+/preview/
+/fang.xml
+/probe.py
+/verify.py

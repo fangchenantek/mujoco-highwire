@@ -1,0 +1,1 @@
+import math,struct,base64;play=lambda p,v,t,w:[-(a*x+b*p[7]+c*t+(d*v[5]+e*v[6]+f*w))for r in[2*math.atan2(p[6],p[3])]for x in[r-max(-.1,min(.1,p[0]+.912*math.sin(r)))]for a,b,c,d,e,f in struct.iter_unpack('<6d',base64.b64decode('4VKX6xlTxsDzWVtzv0ebwCzbarSwkSLASW7qYaU7r8CoQWmCwaeLwPqU/uSJclXAnRwGNfS4tsClsTegan6UwKhjkrQc8FdAgecEB/S8oMCA6lR3H/p/wLcDJ0tx2TjA'))]
