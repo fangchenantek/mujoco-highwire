@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highwire · 人形机器人钢索平衡与跌落实验室</title><style>/*CSS*/</style></head>
+<body>
+<header>
+<div class="brand"><svg width="34" height="35" viewBox="0 0 36 36" stroke="#58ddcc" stroke-width="2.1" stroke-linejoin="round" fill="none"><path d="M18 2 33 10.5 33 26 18 34 3 26V10.5Z M3 10.5 18 19 33 10.5 M18 19V34 M10 15V22L18 26 26 22V15 M10 7 25 15"/></svg>Highwire</div><strong>人形机器人钢索平衡与跌落实验室</strong>
+<div class="transport"><button id="pause" title="暂停 / 运行 [空格]">Ⅱ　暂停</button><button id="step" title="单物理步 2 ms">▷│ 单步</button><button id="reset" title="重置 [Home]">↺　重置</button><select id="speed" aria-label="仿真倍率"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option></select></div>
+<button id="save">⤓　导出 CSV</button>
+</header>
+<main>
+<aside id="params">
+<h2>试验设置 <em>INPUT</em></h2>
+<section><h3>模型与控制</h3>
+<div class="kv">试验对象<b>ENDO-01</b></div>
+<div class="kv">系统质量<b>118.0 kg</b></div>
+<div class="kv">钢索高度 / 直径<b>20 m / 46 mm</b></div>
+<label>主动平衡 <input type=checkbox id="assist" checked></label>
+<label title="自动限制跌落画面到 0.25 倍速，物理步长保持 2 ms">跌落慢放 · 0.25× <input type=checkbox id="slowFall" checked></label>
+<label>失足后松杆 <input type=checkbox id="dropPole" checked></label>
+<div class="pair"><button id="back">后撤步</button><button id="forward">向前步</button></div>
+</section>
+<section><h3>外部扰动</h3>
+<label>加载方式<select id="tool"><option value="hand">横向推力</option><option value="baseball">棒球 · 145 g</option><option value="basketball">篮球 · 620 g</option><option value="bowling">保龄球 · 5 kg</option><option value="banana">香蕉 · 190 g</option></select></label>
+<label><span id="powerName">推力 · 140 ms</span><output id="forceVal"></output></label>
+<input id="power" type=range min=5 max=220 step=5 value=55 aria-label="加载幅值">
+<div class="pair"><button id="left">← 负 X</button><button id="right">正 X →</button></div>
+<button class="primary" id="drop">执行失稳试验　165 N →</button>
+</section>
+<section><h3>环境条件<input type=checkbox id="breeze" aria-label="开启风场"></h3>
+<label>水平风力上限<output id="windVal"></output></label>
+<input id="wind" type=range min=0 max=30 step=.5 value=6 aria-label="风力">
+<label>风向 · X 至 Z<output id="dirVal"></output></label>
+<input id="dir" type=range min=0 max=360 value=0 aria-label="风向">
+<label>随机风向与强度<input type=checkbox id="randomWind"></label>
+<div class="kv">索面摩擦系数<b id="friction"></b></div>
+<button id="oil">施加油膜 · 7 s</button></section>
+</aside>
+<div id="view">
+<canvas id="screen"></canvas><canvas id="overlay"></canvas>
+<div class="viewtop"><div class="case"><small><span id="phaseNo">TEST  /  01</span></small><span id="phaseName">钢索平衡与跌落</span></div>
+<div class="seg" id="cams"><button class="active" data-view="0">跟随</button><button data-view="1">正视</button><button data-view="2">侧视</button><button data-view="3">全景</button></div></div>
+<div id="tags"></div>
+<div id="state"><i></i><span id="mode"></span><time id="clock">0.000 s</time></div>
+<div id="hint">点选部件施力　·　拖动旋转　·　滚轮缩放</div>
+<div class="seg" id="layers"><button id="com" class="active">重心</button><button id="forces" class="active">受力</button><button id="more">全部部件</button><button id="expand" title="展开视域">⛶</button></div>
+<button id="openL">设置</button><button id="openR">监测</button>
+<div id="fallMeter" hidden>
+  <small id="fallLabel">跌落跟踪</small>
+  <strong id="fallAltitude"></strong>
+  <span id="fallVelocity"></span>
+  <div class="track"><i id="fallMark"></i></div>
+  <div class="ticks"><b>20</b><b>15</b><b>10</b><b>5</b><b>0 m</b></div>
+</div>
+<div id="flightControls" hidden>
+  <b>跌落回看 · 0.25×</b><button id="playFall">暂停</button>
+  <input type="range" id="seekFall" min="0" value="0" aria-label="跌落时间轴">
+  <output id="watchClock"></output><button id="closeFall">返回现场</button>
+</div>
+<div id="landing" hidden><strong>落地静止</strong><button id="watchFall">回看跌落</button><button id="again" class="primary">重置</button></div>
+<div id="loading">载入动力学模型 …</div>
+</div>
+<aside id="data"><h2>实时监测 <em>TELEMETRY</em></h2>
+<section><h3>姿态响应<span>6 s</span></h3>
+<div class="legend"><span>躯干侧倾</span><span>平衡杆</span></div>
+<div class="values"><b id="tilt">0°</b><b id="pole">0°</b></div>
+<canvas id="angles"></canvas>
+<div class="kv">重心距地<b id="alt"></b></div>
+<div class="kv">骨盆垂直速度<b id="vy"></b></div></section>
+<section><h3>足底法向力<span>6 s</span></h3>
+<div class="legend"><span>左脚</span><span>右脚</span></div>
+<div class="values"><b id="fl"></b><b id="fr"></b></div>
+<canvas id="loads"></canvas>
+<div class="kv">实时风载<b id="windNow"></b></div></section>
+<section><h3>地面接触<span id="contact">未触地</span></h3>
+<div class="kv">首次触地<b id="impact"></b></div>
+<div class="kv">触地时刻<b id="tHit"></b></div>
+<div class="kv" title="机器人各部位地面法向力之和，不含平衡杆">法向合力<b id="normal"></b></div>
+<div class="kv" title="仿真接触模型的峰值，不能作为实物冲击指标">冲击峰值<b id="peak"></b></div>
+<div class="kv" title="首次触地前一个物理步的骨盆下落速度">触地前速度<b id="hitSpeed"></b></div>
+<div class="kv" title="按躯干朝向分类">倒地姿态<b id="restPose"></b></div>
+<p id="groundParts"></p></section>
+<section><h3>事件记录</h3><div id="events"></div></section>
+</aside>
+</main>
+<footer><span><i></i>MuJoCo 3.15.0</span><span>步长 2 ms</span><span>控制频率 500 Hz</span><span>20 路驱动</span><span id="fps"></span><span>Y ↑　SI</span></footer>
+<script type="application/octet-stream" id="endo-glb">/*MODEL*/</script>
+<script>/*APP*/</script></body></html>

@@ -10,10 +10,11 @@ export class Balance {
     this.config=config
     this.dt=config.step
     this.assist=true
-    this.breeze=true
+    this.breeze=false
+    this.dropPole=true
     this.strength=55
     this.throwSpeed=10
-    this.windPower=1
+    this.windPower=6
     this.direction=0
     this.randomWind=false
     const b=config.bodies
@@ -28,6 +29,7 @@ export class Balance {
   reset(){
     this.mj.mj_resetData(this.model,this.d)
     this.motion.reset()
+    this.windTape=null
     this.hand=this.impact=this.gust=null
     this.parts=Object.entries(this.config.bodies).map(([name,id])=>({name,id,ext:0,inner:0,peak:0}))
     this.pulses=[]
@@ -51,7 +53,14 @@ export class Balance {
     this.settled=0
     this.lastPush=-10
     this.lastStrength=0
-    this.fallTime=null
+    this.fallTime=this.touchTime=null
+    this.restTicks=this.groundForce=this.groundPeak=0
+    this.groundParts=[]
+    this.firstContact=''
+    this.restPose=''
+    this.impactSpeed=null
+    this.lastSupport=0
+    this.release=false
     this.lastRescue=-10
     this.wind=0
     this.force=0
@@ -203,40 +212,93 @@ export class Balance {
   // The pole is a separate free body. Include its mass, exclude projectiles.
   systemCOM(axis){
     const {d,config:c}=this
+    if(this.release)return d.subtree_com[3*c.bodies.Hips+axis]
     return ((c.mass-c.pole.mass)*d.subtree_com[3*c.bodies.Hips+axis]+c.pole.mass*d.xipos[3*c.rod+axis])/c.mass
   }
+  solve(){this.mj.mj_step(this.model,this.d)}
+  // Includes the free pole, wrists, warm start, welds, time and projectiles.
+  posture(){
+    const i=this.config.chest*9,r=this.d.xmat
+    const x=r[i+3],y=r[i+4],z=r[i+5]
+    if(Math.abs(z)>=Math.max(Math.abs(x),Math.abs(y)))return z>0?'仰卧':'俯卧'
+    if(Math.abs(x)>Math.abs(y))return '侧卧'
+    return y>0?'躯干直立':'躯干倒置'
+  }
+  ground(){
+    const {model,d,config:c}=this
+    const contacts=d.contact
+    let load=0
+    const parts=new Set()
+    for(let i=0;i<d.ncon;i++){
+      const hit=contacts.get(i),a=hit.geom1,b=hit.geom2,k=hit.efc_address
+      hit.delete()
+      if((a!==c.floor&&b!==c.floor)||k<0)continue
+      const name=this.names[model.geom_bodyid[a===c.floor?b:a]]
+      if(!name||name==='Pole')continue
+      const force=d.efc_force[k] // elliptic cone, first row is the contact normal
+      if(force>.01){parts.add(name);load+=force}
+    }
+    contacts.delete()
+    this.groundParts=[...parts]
+    this.groundForce=load
+    this.groundPeak=Math.max(this.groundPeak,load)
+    if(load>0&&this.touchTime===null){
+      this.touchTime=this.time
+      this.firstContact=this.groundParts[0]
+    }
+    if(this.touchTime===null)return
+    let quiet=load>200&&Math.hypot(...d.qvel.subarray(0,3))<.045
+    for(let i=3;i<c.joints['bank.L'].v+1;i++)if(Math.abs(d.qvel[i])>.28)quiet=false
+    this.restTicks=quiet?this.restTicks+1:0
+    if(this.restTicks*this.dt>.55){
+      this.done=this.pause=true
+    }
+  }
   // 侧向反馈与各关节的姿势伺服并行，只向电机写入力矩。
-  step(){
+  control(){
     const {d,config:c}=this
     const p=d.qpos,v=d.qvel
     // 从自由基座的四元数中取横滚角，估算支撑点侧偏。
     const roll=2*Math.atan2(p[6],p[3])
     const offset=clamp(p[0]+c.height*Math.sin(roll),-.1,.1)
     const ctrl=d.ctrl
-    this.motion.control()
-    this.motion.measurePole()
-    const {tilt,rate}=this.motion
-    let torque
-    if(this.assist){
-      // 每 2 ms 计算腰部力矩和双手的目标力偶。杆上没有电机。
-      const feedback=k=>{
-        const position=k[0]*(roll-offset)+k[1]*p[7]+k[2]*tilt
-        const velocity=k[3]*v[5]+k[4]*v[6]+k[5]*rate
-        return -(position+velocity)
+    let tilt=0,rate=0
+    if(this.fallTime!==null){
+      // Passive joint damping and limits remain active after loss of support.
+      ctrl.fill(0)
+    }else{
+      this.motion.control()
+      this.motion.measurePole()
+      tilt=this.motion.tilt;rate=this.motion.rate
+      let torque
+      if(this.assist){
+        // 每 2 ms 计算腰部力矩和双手的目标力偶。杆上没有电机。
+        const feedback=k=>{
+          const position=k[0]*(roll-offset)+k[1]*p[7]+k[2]*tilt
+          // Blend measured roll rate with lateral translation as the hips can now swing.
+          const velocity=k[3]*(.7*v[5]-.3*v[0]/c.height)+k[4]*v[6]+k[5]*rate
+          return -(position+velocity)
+        }
+        ctrl[c.joints.waist.u]=feedback(c.gain[0])
+        torque=feedback(c.gain[1])
+      } else {
+        ctrl[0]=-1000*p[7]-100*v[6]
+        torque=-500*tilt-100*rate
       }
-      ctrl[c.joints.waist.u]=feedback(c.gain[0])
-      torque=feedback(c.gain[1])
-    } else {
-      ctrl[0]=-1000*p[7]-100*v[6]
-      torque=-500*tilt-100*rate
+      this.armCommand=torque
+      this.motion.carry(torque)
     }
-    this.armCommand=torque
-    this.motion.carry(torque)
+    return {tilt,rate}
+  }
+  step(){
+    const {d}=this,p=d.qpos,v=d.qvel
+    const {tilt,rate}=this.control()
     if(this.mu<1&&this.time-this.oiledAt>=7)this.grip(1.14)
     d.xfrc_applied.fill(0)
     this.applyWind()
     this.applyPushes()
-    this.mj.mj_step(this.model,d)
+    const vy=v[1]
+    this.solve()
     this.ticks++
     const hit=this.inFlight&&this.impacts()
     if(hit||this.ticks%10===0)this.sampleLoads()
@@ -244,9 +306,13 @@ export class Balance {
     const angle=(2*Math.atan2(p[6],p[3])+p[7])*deg
     const soles=d.sensordata
     const support=soles[0]+soles[1]
-    // These conditions label outcomes only. They never move the body or change control.
+
+    if(this.fallTime===null&&support>=10)this.lastSupport=this.time
     if(this.fallTime===null && p[1]<-.18 && support<10){
       this.fallTime=this.time
+      this.motion.step=null
+      this.motion.poleTorque=0
+      if(this.dropPole){d.eq_active.fill(0);this.release=true}
       this.defending=false
     }
     if(this.defending){
@@ -260,7 +326,13 @@ export class Balance {
         this.lastRescue=this.time
       }
     }
-    if(p[1]<-11){this.done=true;this.pause=true}
+    if(this.fallTime!==null){
+      this.ground()
+      if(this.touchTime!==null&&this.impactSpeed===null)this.impactSpeed=-vy
+      if(this.done){this.restPose=this.posture();this.sampleLoads()}
+    }
+    if(this.ticks%4===0)this.onRecord?.()
+    if(this.ticks%10===0||this.done)this.onSample?.(this)
   }
   advance(dt){
     if(this.pause||this.done)return
@@ -275,7 +347,7 @@ export class Balance {
     mj.mj_forward(model,d)
     const b=d.xmat,i=9*c.chest
     this.angle=Math.atan2(-b[i+1],b[i+4])
-    this.bar=Math.atan2(b[c.rod*9+3],b[c.rod*9])
+    this.bar=Math.asin(clamp(b[c.rod*9+3],-1,1))
     this.height=d.qpos[1]
     this.loads=Array.from(d.sensordata)
     this.center=[0,1,2].map(axis=>this.systemCOM(axis))
@@ -287,7 +359,7 @@ export class Balance {
       const k=3*c.bodies['Boot.'+side]
       return {x:d.xpos[k],y:d.xpos[k+1],z:d.xpos[k+2],load:this.loads[i]}
     })
-    this.mode=this.done?'fallen':this.fallTime!==null?'falling':
+    this.mode=this.done?'fallen':this.touchTime!==null?'impact':this.fallTime!==null?'falling':
       this.pause?'paused':(Math.abs(this.angle)>.53||this.height<.782)?'tipping':
       this.force?'pushed':this.defending?'balancing':this.time-this.lastRescue<1.8?'recovered':'standing'
   }
@@ -305,6 +377,6 @@ export class Balance {
       randomWind:this.randomWind,windPower:this.windPower,parts:this.parts,mu:this.mu,
       oilLeft:Math.max(0,this.oiledAt+7-this.time),hits:this.hits,throws:this.throws,
       flying:this.slots.filter(s=>s.active).map(s=>({kind:s.kind,hit:s.hit,at:Array.from(this.d.qpos.subarray(s.q,s.q+3))})),
-      activeWind:this.wind,peak:this.peak,pushes:this.pushCount,recoveries:this.saved,fall:this.fallTime}
+      activeWind:this.wind,peak:this.peak,pushes:this.pushCount,recoveries:this.saved,fall:this.fallTime,lastSupport:this.lastSupport,restPose:this.restPose,impactSpeed:this.impactSpeed,firstContact:this.firstContact,groundForce:this.groundForce,groundPeak:this.groundPeak,touch:this.touchTime,groundParts:this.groundParts}
   }
 }

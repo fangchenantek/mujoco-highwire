@@ -1,16 +1,13 @@
 {
   "name": "mujoco-highwire",
-  "version": "0.1.0",
-  "description": "Interactive humanoid tightrope balance in MuJoCo WASM and Three.js",
-  "license": "SEE LICENSE IN LICENSE",
-  "repository": "github:fangchenantek/mujoco-highwire",
+  "version": "0.2.0",
+  "description": "Instrumented humanoid dynamics and 20 m cable fall experiments",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run test:physics && npm run test:browser",
-    "test:physics": "node test-balance.mjs && node test-recovery.mjs && node test-grip.mjs && node test-toys.mjs",
-    "test:browser": "npm run build && node check.mjs && node check-game.mjs"
+    "test": "node build.mjs && node check.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

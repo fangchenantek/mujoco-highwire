@@ -1,18 +1,12 @@
-# Highwire · Credits and rights
+# Highwire · Notices / 授权说明
 
-The original simulation, feedback controller, scene, instrumentation and documentation are distributed under [MIT + NO CLAUDE, MITNC-1.0](LICENSE). The exclusions in that license apply to the original work. Existing components retain the terms below.
+Original simulation code and documentation in this version use the [MIT license](LICENSE). The repository includes components with their own terms.
 
-| Component | Origin and terms |
+| Component | Source and terms |
 | --- | --- |
-| Character construction and rendering code in `v61/` | *Signal Lost · The Tenth Heartbeat*, V61, © 2026 易玖智能科技 (E9) and 老方 (FANG CHEN). [MIT notice](licenses/V61-MIT.txt) |
-| Character design, name, armor, helmet, model, E9 identity and artwork | The respective rights holders retain these rights, including when the content appears inside code, SVG, the HTML build or screenshots. See below. |
-| Three.js and BufferGeometryUtils | [Three.js](https://github.com/mrdoob/three.js) · [MIT notice](licenses/THREE.txt) |
-| MuJoCo WebAssembly | [Google DeepMind MuJoCo](https://github.com/google-deepmind/mujoco) · [Apache License 2.0](licenses/LICENSE) · [third-party notices](licenses/LICENSES_THIRD_PARTY.md) |
+| Rendering helpers in `v61/` | Signal Lost · The Tenth Heartbeat, © 2026 易玖智能科技 (E9) and 老方 (FANG CHEN) · [MIT](licenses/V61-MIT.txt) |
+| Three.js | [Three.js](https://github.com/mrdoob/three.js) · [MIT](licenses/THREE.txt) |
+| MuJoCo WebAssembly | [Google DeepMind](https://github.com/google-deepmind/mujoco) · [Apache 2.0](licenses/LICENSE) · [notices](licenses/LICENSES_THIRD_PARTY.md) |
+| Endo.glb | Project-provided demonstration mesh. The respective owners retain rights to artwork, designs and branding. The code license grants no separate rights to these assets or their appearance in screenshots or recordings. |
 
-The character and E9 artwork are included for this demonstration. The code licenses do not grant separate rights to reuse or redistribute the character design, brand, models or screenshots. Obtain permission from the respective rights holders for reuse of that content, or replace it with your own.
-
-本项目新增的仿真、控制器、场景和文档采用 MITNC-1.0。来自《深空失联 · 第十个心跳》V61 的程序化建模和渲染代码沿用 MIT 许可。老方的角色形象、名称、模型、装甲与头盔设计、E9 标识、截图等内容由相应权利人保留权利。这些内容即使嵌入代码、SVG 或 HTML 也不随代码许可单独授权。另行使用、分发这些内容时，请先取得权利人的授权，或替换为自己的素材。
-
-The [Unitree pen-spinning experiment](https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree) by Trinkle23897 inspired this project. Highwire uses its own physical model and controller. The pen-spinning policy, evaluation assets and robot hand model are not bundled.
-
-The standalone HTML embeds this notice and the license texts. References to projects and development tools acknowledge their roles and do not imply endorsement.
+本版本新增程序和文档采用 MIT。第三方组件沿用各自许可。演示网格、外观和标识由相应权利人保留权利，代码许可不另行授权相关美术素材、截图或录像。物理模型和渲染网格可分别替换。

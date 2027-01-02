@@ -59,7 +59,7 @@ export class Recovery {
   }
   targets(){
     const sim=this.sim,d=sim.d,p=d.qpos,dt=sim.dt
-    const roll=2*atan2(p[6],p[3]),tilt=roll+p[7],rate=d.qvel[5]+d.qvel[6]
+    const roll=2*atan2(p[6],p[3]),tilt=roll+p[7],rate=.7*d.qvel[5]-.3*d.qvel[0]/sim.config.height+d.qvel[6]
     const active=sim.assist&&sim.fallTime===null
     // Amplitude is a function of measured tilt and angular velocity, including
     // motion caused by wind or a collision that did not start as a hand push.
@@ -155,6 +155,11 @@ export class Recovery {
         const z=pos[3*c.bodies[bone+side]+2]
         return c.mass*9.81*((1-this.transfer)*share*(support[i]-z)+this.transfer*(airborne?0:cz-z))
       }
+      const rollLoad=(1-this.transfer)*share+this.transfer*(airborne?0:1)
+      const lateral=.6*rollLoad*c.mass*9.81
+      servo(j['abduct'+side],0,35000,200,lateral*pos[3*c.bodies['Thigh'+side]])
+      servo(j['twist'+side],0,21350,112,0)
+      servo(j['bank'+side],0,18550,76,lateral*pos[3*c.bodies['Boot'+side]])
       servo(j['hip'+side],hip,13200,280,moment('Thigh'))
       servo(j['knee'+side],knee,11500,180,moment('Shin'))
       const pitch=2*atan2(p[4],p[3])

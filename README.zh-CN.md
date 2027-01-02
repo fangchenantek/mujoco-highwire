@@ -1,0 +1,35 @@
+# Highwire　/　人形机器人钢索平衡与跌落实验室
+
+[English](README.md)　 ·　 **[打开在线实验](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 [下载离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
+
+**20 米钢索　 ·　 2 毫秒积分　 ·　 20 路驱动　 ·　 MuJoCo 3.15 + Three.js**
+
+双手握杆，腰踝联动，必要时向前或向后补步。外界扰动多大时，机器人会失去支撑？
+
+![钢索上的机器人及足底载荷](docs/balance.jpg)
+
+### 第一次实验
+
+1. 点击身体部位施加短促推力，观察左右脚载荷怎样转移。再试试补步、油膜、横风和投掷物。
+2. 点「执行失稳试验」施加侧向推力。镜头会跟随机器人下落，慢放只改变播放速度。
+3. 触地后继续计算，静止后自动暂停。可以「回看跌落」、拖动时间轴、导出 CSV 或重置。回看不会改变最后的落地状态。
+
+![跌落中的录像帧](docs/fall.jpg)
+
+### 实验边界
+
+112 kg 的本体和 6 kg 的平衡杆是独立刚体。固定钢索上的运动由[反馈系数](feedback.json)与[关节控制器](physics.js)驱动。[跌落记录器](flight.js)保留一小段失稳前画面，每 8 ms 采样一次，记录到首次触地后 0.8 秒。CSV 可查时间、躯干侧倾、杆角度、足底载荷、风力、摩擦、地面反力和关节力矩。
+
+地面法向合力只统计本体，排除平衡杆。冲击峰值受积分步长、接触参数、碰撞形状影响，未标定材料破坏，不能推断真机是否能承受跌落。**本实验到落地静止为止。** 起身实验使用另一套本体，见 [RiseLab](https://github.com/fangchenantek/riselab)。
+
+### 本地运行
+
+下载离线版，在支持 WebGL 2 的桌面 Chrome 或 Edge 打开。源码构建使用 Node.js 22+，依次执行 `npm ci`、`npm run build`，打开 `output/Highwire.html`。已安装 Chrome 时可用 `npm test` 检查跌落、回看、重置和语言切换。重新计算[反馈参数](design.py)才需要 `requirements.txt` 中的 Python 依赖。
+
+### 致谢
+
+灵感来自 [Trinkle23897](https://github.com/Trinkle23897) 的机械手转笔实验。在 GPT-6.3 Astra 环境下开发，独立实现。
+
+[Beating Neural Nets · Unitree](https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree) · [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)
+
+[MIT 代码许可](LICENSE)　 ·　 [第三方与美术资产说明](NOTICE.md)

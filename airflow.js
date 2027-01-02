@@ -35,7 +35,7 @@ export function airflow(scene){
    function vertex(x,y,z,a){
      const i=head++
      xyz[3*i]=x;xyz[3*i+1]=y;xyz[3*i+2]=z
-     colors[4*i]=.085;colors[4*i+1]=1;colors[4*i+2]=.53;colors[4*i+3]=a
+     colors[4*i]=0;colors[4*i+1]=.25;colors[4*i+2]=.46;colors[4*i+3]=a
    }
    for(let i=0;i<n;i++){
      const s=seeds[i],u=(s.t+phase*s.k/7)%1

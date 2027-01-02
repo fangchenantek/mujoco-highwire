@@ -1,4 +1,4 @@
-<mujoco model="E9 highwire">
+<mujoco model="EndoLab">
   <compiler angle="radian" inertiafromgeom="false" />
   <option timestep="0.002" gravity="0 -9.81 0" integrator="implicitfast" cone="elliptic" iterations="30" tolerance="1e-10" impratio="35" />
   <default>
@@ -6,32 +6,34 @@
   </default>
   <worldbody>
     <geom name="wire" type="capsule" contype="1" conaffinity="2" fromto="0 -0.023 -7.6 0 -0.023 7.6" size=".023" />
+    <geom name="ground" type="plane" pos="0 -20 0" zaxis="0 1 0" size="0 0 .1" contype="8" conaffinity="6" priority="2" friction=".77 .012 .002" condim="4" solref=".009 1" solimp=".95 .995 .002" />
     <body name="Hips" pos="0 0.912 -1.5">
       <inertial mass="12" pos="0 0.035 0" diaginertia="0.129896 0.241709 0.203405" />
       <freejoint name="base" />
-      <geom type="box" pos="0 0.026 0" size="0.19 0.102 0.132" />
+      <geom type="box" pos="0 0.026 0" size="0.166 0.091 0.108" contype="18" />
       <body name="Spine" pos="0 0.095 0">
         <inertial mass="34" pos="0 0.28 -0.041" diaginertia="1.233182833 0.9807328333 1.39995" />
         <joint name="waist" axis="0 0 1" ref="0" range="-0.62 0.62" damping="8" armature="0.45" />
         <joint name="bend" axis="1 0 0" ref="0" range="-0.43 0.75" damping="26" armature="0.38" />
-        <geom type="box" pos="0 0.273 -0.03" size="0.23 0.274 0.165" />
+        <geom type="box" pos="0 0.367 -0.012" size="0.19 0.162 0.124" contype="18" />
+        <geom type="box" pos="0 0.122 0" size="0.086 0.112 0.092" contype="18" />
         <body name="Head" pos="0 0.684 0.01">
           <inertial mass="6" pos="0 0.026 0.011" diaginertia="0.07956 0.0750125 0.0716285" />
-          <geom type="sphere" size=".144" pos="0 .02 0" />
+          <geom type="sphere" size=".122" pos="0 .02 0" contype="18" />
         </body>
         <body name="Arm.R" pos="-0.26 0.429 -0.004" quat="0.942228921 -0.08034807688 0.02763016971 -0.3240145378">
           <inertial mass="4.5" pos="0 -0.138 0" diaginertia="0.053533875 0.028086375 0.0542595" />
           <joint name="shoulder.R" axis="0 -0.1693177169 0.9855615205" ref="-0.6624262938331512" range="-2.8 2.8" damping="7" armature="0.13" />
-          <joint name="swing.R" axis="1 0 0" ref="-0.1701373493444931" range="-1.8 1.3" damping="6" armature="0.12" />
-          <geom type="capsule" fromto="0 -.015 0 0 -.285 0" size=".091" />
+          <joint name="swing.R" axis="1 0 0" ref="-0.1701373493444931" range="-1.8 1.78" damping="6" armature="0.12" />
+          <geom type="capsule" fromto="0 -.015 0 0 -.285 0" size=".066" />
           <body name="Forearm.R" pos="0 -0.319 0" axisangle="1 0 0 -1.391381311">
             <inertial mass="3.5" pos="0 -0.145 0" diaginertia="0.03080583333 0.01375645833 0.02999995833" />
             <joint name="elbow.R" axis="1 0 0" ref="-1.391381310552927" range="-2.38 0.04" damping="4" armature="0.09" />
-            <geom type="capsule" fromto="0 -.02 0 0 -.26 0" size=".079" />
+            <geom type="capsule" fromto="0 -.02 0 0 -.26 0" size=".058" priority="3" friction=".17 .005 .0001" conaffinity="17" />
             <body name="Wrist.R" pos="0 -0.287 0" xyaxes="0.3690190792 0.7955763561 -0.4805030497 -0.492025439 0.6058264631 0.6252081766">
               <inertial mass="1.5" pos="0 -0.058 0" diaginertia="0.00398925 0.002961125 0.003528125" />
               <joint name="wrist.R" type="ball" damping=".32" stiffness="1.8" armature=".004" />
-              <geom type="box" pos="0 -0.058 0" size="0.073 0.081 0.07" />
+              <geom type="box" pos="0 -0.058 0" size="0.073 0.081 0.07" priority="3" friction=".17 .005 .0001" conaffinity="17" />
               <site name="palm.R" pos="0.06 -0.08 0" size=".006" />
             </body>
           </body>
@@ -39,16 +41,16 @@
         <body name="Arm.L" pos="0.26 0.429 -0.004" quat="0.942228921 -0.08034807688 -0.02763016971 0.3240145378">
           <inertial mass="4.5" pos="0 -0.138 0" diaginertia="0.053533875 0.028086375 0.0542595" />
           <joint name="shoulder.L" axis="0 -0.1693177169 0.9855615205" ref="0.6624262938331512" range="-2.8 2.8" damping="7" armature="0.13" />
-          <joint name="swing.L" axis="1 0 0" ref="-0.1701373493444931" range="-1.8 1.3" damping="6" armature="0.12" />
-          <geom type="capsule" fromto="0 -.015 0 0 -.285 0" size=".091" />
+          <joint name="swing.L" axis="1 0 0" ref="-0.1701373493444931" range="-1.8 1.78" damping="6" armature="0.12" />
+          <geom type="capsule" fromto="0 -.015 0 0 -.285 0" size=".066" />
           <body name="Forearm.L" pos="0 -0.319 0" axisangle="1 0 0 -1.391381311">
             <inertial mass="3.5" pos="0 -0.145 0" diaginertia="0.03080583333 0.01375645833 0.02999995833" />
             <joint name="elbow.L" axis="1 0 0" ref="-1.391381310552927" range="-2.38 0.04" damping="4" armature="0.09" />
-            <geom type="capsule" fromto="0 -.02 0 0 -.26 0" size=".079" />
+            <geom type="capsule" fromto="0 -.02 0 0 -.26 0" size=".058" priority="3" friction=".17 .005 .0001" conaffinity="17" />
             <body name="Wrist.L" pos="0 -0.287 0" xyaxes="0.3690190792 -0.7955763561 0.4805030497 0.492025439 0.6058264631 0.6252081766">
               <inertial mass="1.5" pos="0 -0.058 0" diaginertia="0.00398925 0.002961125 0.003528125" />
               <joint name="wrist.L" type="ball" damping=".32" stiffness="1.8" armature=".004" />
-              <geom type="box" pos="0 -0.058 0" size="0.073 0.081 0.07" />
+              <geom type="box" pos="0 -0.058 0" size="0.073 0.081 0.07" priority="3" friction=".17 .005 .0001" conaffinity="17" />
               <site name="palm.L" pos="-0.06 -0.08 0" size=".006" />
             </body>
           </body>
@@ -56,32 +58,38 @@
       </body>
       <body name="Thigh.R" pos="-0.128 -0.013 0" axisangle="1 0 0 -0.651559274">
         <inertial mass="10" pos="0.022 -0.195 0.006" diaginertia="0.1880341667 0.07300333333 0.1803708333" />
-        <joint name="hip.R" axis="1 0 0" ref="-0.6515592740233811" range="-1.65 0.9" damping="38" armature="0.65" />
-        <geom type="capsule" fromto="0 0 0 0.045 -0.4296498574 0" size=".089" />
+        <joint name="abduct.R" axis="0 -0.6064269823 0.7951391797" ref="0" range="-1.5 0.45" damping="36" armature="0.64" />
+        <joint name="hip.R" axis="1 0 0" ref="-0.6515592740233811" range="-2.4 0.9" damping="38" armature="0.65" />
+        <joint name="twist.R" axis="0 1 0" ref="0" range="-0.9 0.9" damping="22" armature="0.38" />
+        <geom type="capsule" fromto="0 0 0 0.045 -0.4296498574 0" size=".078" contype="18" />
         <body name="Shin.R" pos="0.045 -0.4296498574 0" axisangle="1 0 0 0.7296820718">
           <inertial mass="7" pos="0.022 -0.206 0.015" diaginertia="0.1289166667 0.03954066667 0.1263406667" />
-          <joint name="knee.R" axis="1 0 0" ref="0.7296820717632094" range="0.01 2.34" damping="32" armature="0.48" />
-          <geom type="capsule" fromto="0 0 0 0.045 -0.4427188724 0" size=".075" />
+          <joint name="knee.R" axis="1 0 0" ref="0.7296820717632094" range="0.01 2.8" damping="32" armature="0.48" />
+          <geom type="capsule" fromto="0 0 0 0.045 -0.4427188724 0" size=".067" contype="18" />
           <body name="Boot.R" pos="0.045 -0.4427188724 0" axisangle="1 0 0 -0.07812279774">
             <inertial mass="3.5" pos="0 -0.06 0.043" diaginertia="0.04145866667 0.0506625 0.01652116667" />
             <joint name="ankle.R" axis="1 0 0" ref="-0.07812279773982833" range="-1.36 0.91" damping="18" armature="0.25" />
-            <geom type="box" pos="0 -0.06 0.043" size="0.105 0.056 0.18" name="shoe.R" />
+            <joint name="bank.R" axis="0 0 1" ref="0" range="-0.59 0.59" damping="17" armature="0.28" />
+            <geom type="box" pos="0 -0.06 0.043" size="0.083 0.056 0.163" name="shoe.R" contype="18" />
             <site type="box" name="sole.R" pos="0 -.102 .043" size=".113 .028 .185" />
           </body>
         </body>
       </body>
       <body name="Thigh.L" pos="0.128 -0.013 0" axisangle="1 0 0 -0.08956640765">
         <inertial mass="10" pos="-0.022 -0.195 0.006" diaginertia="0.1880341667 0.07300333333 0.1803708333" />
-        <joint name="hip.L" axis="1 0 0" ref="-0.08956640765218438" range="-1.65 0.9" damping="38" armature="0.65" />
-        <geom type="capsule" fromto="0 0 0 -0.045 -0.4296498574 0" size=".089" />
+        <joint name="abduct.L" axis="0 -0.08944670328 0.99599161" ref="0" range="-0.45 1.5" damping="36" armature="0.64" />
+        <joint name="hip.L" axis="1 0 0" ref="-0.08956640765218438" range="-2.4 0.9" damping="38" armature="0.65" />
+        <joint name="twist.L" axis="0 1 0" ref="0" range="-0.9 0.9" damping="22" armature="0.38" />
+        <geom type="capsule" fromto="0 0 0 -0.045 -0.4296498574 0" size=".078" contype="18" />
         <body name="Shin.L" pos="-0.045 -0.4296498574 0" axisangle="1 0 0 0.7296820718">
           <inertial mass="7" pos="-0.022 -0.206 0.015" diaginertia="0.1289166667 0.03954066667 0.1263406667" />
-          <joint name="knee.L" axis="1 0 0" ref="0.7296820717632094" range="0.01 2.34" damping="32" armature="0.48" />
-          <geom type="capsule" fromto="0 0 0 -0.045 -0.4427188724 0" size=".075" />
+          <joint name="knee.L" axis="1 0 0" ref="0.7296820717632094" range="0.01 2.8" damping="32" armature="0.48" />
+          <geom type="capsule" fromto="0 0 0 -0.045 -0.4427188724 0" size=".067" contype="18" />
           <body name="Boot.L" pos="-0.045 -0.4427188724 0" axisangle="1 0 0 -0.6401156641">
             <inertial mass="3.5" pos="0 -0.06 0.043" diaginertia="0.04145866667 0.0506625 0.01652116667" />
             <joint name="ankle.L" axis="1 0 0" ref="-0.640115664111025" range="-1.36 0.91" damping="18" armature="0.25" />
-            <geom type="box" pos="0 -0.06 0.043" size="0.105 0.056 0.18" name="shoe.L" />
+            <joint name="bank.L" axis="0 0 1" ref="0" range="-0.59 0.59" damping="17" armature="0.28" />
+            <geom type="box" pos="0 -0.06 0.043" size="0.083 0.056 0.163" name="shoe.L" contype="18" />
             <site type="box" name="sole.L" pos="0 -.102 .043" size=".113 .028 .185" />
           </body>
         </body>
@@ -90,7 +98,7 @@
     <body name="Pole" pos="0 1.086 -1.163">
       <inertial mass="6" pos="0 0 0" diaginertia="0.001936 7.605968 7.605968" />
       <freejoint name="polePose" />
-      <geom type="capsule" size=".022" fromto="-1.95 0 0 1.95 0 0" />
+      <geom type="capsule" size=".022" fromto="-1.928 0 0 1.928 0 0" conaffinity="17" />
       <site name="handle.R" pos="-0.455 0 0" xyaxes="0 -0.6 -0.8 0 0.8 -0.6" size=".006" />
       <site name="handle.L" pos="0.455 0 0" xyaxes="0 0.6 0.8 0 0.8 -0.6" size=".006" />
     </body>
@@ -180,6 +188,12 @@
     <motor name="hip.L" joint="hip.L" ctrllimited="true" ctrlrange="-330 330" />
     <motor name="knee.L" joint="knee.L" ctrllimited="true" ctrlrange="-365 365" />
     <motor name="ankle.L" joint="ankle.L" ctrllimited="true" ctrlrange="-225 225" />
+    <motor name="abduct.R" joint="abduct.R" ctrllimited="true" ctrlrange="-255 255" />
+    <motor name="twist.R" joint="twist.R" ctrllimited="true" ctrlrange="-165 165" />
+    <motor name="bank.R" joint="bank.R" ctrllimited="true" ctrlrange="-155 155" />
+    <motor name="abduct.L" joint="abduct.L" ctrllimited="true" ctrlrange="-255 255" />
+    <motor name="twist.L" joint="twist.L" ctrllimited="true" ctrlrange="-165 165" />
+    <motor name="bank.L" joint="bank.L" ctrllimited="true" ctrlrange="-155 155" />
   </actuator>
   <sensor>
     <touch name="loadR" site="sole.R" />

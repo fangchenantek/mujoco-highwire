@@ -34,7 +34,7 @@ def nums(v):
     return " ".join("%.10g"%x for x in v)
 
 def make():
-    doc=E.Element("mujoco",model='E9 highwire')
+    doc=E.Element("mujoco",model='EndoLab')
     E.SubElement(doc,'compiler',angle='radian',inertiafromgeom='false')
     E.SubElement(doc,'option',timestep=str(DT),gravity='0 -9.81 0',integrator='implicitfast',
                  cone='elliptic',iterations='30',tolerance='1e-10',impratio='35')
@@ -44,6 +44,9 @@ def make():
     world=E.SubElement(doc,'worldbody')
     E.SubElement(world,'geom',name='wire',type='capsule',contype='1',conaffinity='2',
                  fromto=nums([0,Y0,-7.6,0,Y0,7.6]),size='.023')
+    E.SubElement(world,'geom',name='ground',type='plane',pos='0 -20 0',zaxis='0 1 0',
+                 size='0 0 .1',contype='8',conaffinity='6',priority='2',
+                 friction='.77 .012 .002',condim='4',solref='.009 1',solimp='.95 .995 .002')
     def body(parent,name,position,local=None):
         mass,mid,shape=RIG[name.split('.')[0]]
         b=E.SubElement(parent,'body',name=name,pos=nums(position))
@@ -55,7 +58,7 @@ def make():
         E.SubElement(b,'geom',type='box',pos=nums(pos),size=nums(half))
     root=body(world,'Hips',[0,H,-1.50])
     E.SubElement(root,'freejoint',name='base')
-    hull(root,[0,.026,0],[.19,.102,.132])
+    hull(root,[0,.026,0],[.166,.091,.108])
     motors=[]
     def hinge(parent,name,axis,rest,limits,limit,damping,inertia):
         E.SubElement(parent,'joint',name=name,axis=axis,ref=str(rest),range=nums(limits),
@@ -67,13 +70,14 @@ def make():
     torso=body(root,'Spine',[0,.095,0])
     hinge(torso,'waist','0 0 1',0,[-.62,.62],205,8,.45)
     hinge(torso,'bend','1 0 0',0,[-.43,.75],255,26,.38)
-    hull(torso,[0,.273,-.03],[.23,.274,.165])
+    hull(torso,[0,.367,-.012],[.19,.162,.124])
+    hull(torso,[0,.122,0],[.086,.112,.092])
     head=body(torso,'Head',[0,.684,.01])
-    E.SubElement(head,'geom',type='sphere',size='.144',pos='0 .02 0')
+    E.SubElement(head,'geom',type='sphere',size='.122',pos='0 .02 0')
     # A free object. The only things holding it up are the two palm welds.
     pole=body(world,'Pole',[0,H+.095+.429-DROP-PALM,-1.5-.004+REACH])
     E.SubElement(pole,'freejoint',name='polePose')
-    E.SubElement(pole,'geom',type='capsule',size='.022',fromto='-1.95 0 0 1.95 0 0')
+    E.SubElement(pole,'geom',type='capsule',size='.022',fromto='-1.928 0 0 1.928 0 0')
     eq=E.SubElement(doc,'equality')
     for sign,suffix in [(-1,'.R'),(1,'.L')]:
         # Compute shoulder splay, pitch and elbow flexion at the resting grips.
@@ -84,12 +88,12 @@ def make():
         arm.set('quat',nums([np.cos(spread/2)*np.cos(pitch/2),np.cos(spread/2)*np.sin(pitch/2),
                              np.sin(spread/2)*np.sin(pitch/2),np.sin(spread/2)*np.cos(pitch/2)]))
         hinge(arm,'shoulder'+suffix,nums([0,np.sin(pitch),np.cos(pitch)]),spread,[-2.8,2.8],115,7,.13)
-        hinge(arm,'swing'+suffix,'1 0 0',pitch,[-1.8,1.3],100,6,.12)
-        E.SubElement(arm,'geom',type='capsule',fromto='0 -.015 0 0 -.285 0',size='.091')
+        hinge(arm,'swing'+suffix,'1 0 0',pitch,[-1.8,1.78],100,6,.12)
+        E.SubElement(arm,'geom',type='capsule',fromto='0 -.015 0 0 -.285 0',size='.066')
         fore=body(arm,'Forearm'+suffix,[0,-a,0])
         rotation(fore,X,elbow)
         hinge(fore,'elbow'+suffix,'1 0 0',elbow,[-2.38,.04],76,4,.09)
-        E.SubElement(fore,'geom',type='capsule',fromto='0 -.02 0 0 -.26 0',size='.079')
+        E.SubElement(fore,'geom',type='capsule',fromto='0 -.02 0 0 -.26 0',size='.058')
         hand=body(fore,'Wrist'+suffix,[0,-b,0],[0,-.058,0])
         # The fingers curl around a point 60 mm inside and 80 mm down the glove.
         # Free wrist rotation lets the arm change pose without breaking the grasp.
@@ -116,19 +120,38 @@ def make():
         ankle=-hip-knee
         thigh=body(root,'Thigh'+suffix,[.128*sign,-.013,0],[-.022*sign,-.195,.006])
         rotation(thigh,X,hip)
-        hinge(thigh,'hip'+suffix,'1 0 0',hip,[-1.65,.9],330,38,.65)
-        E.SubElement(thigh,'geom',type='capsule',fromto=nums([0,0,0,-.045*sign,-a,0]),size='.089')
+        # Rz(abduction) Rx(flexion) Ry(axial rotation). The first axis is
+        # expressed in the thigh's rotated reference frame.
+        hinge(thigh,'abduct'+suffix,nums([0,np.sin(hip),np.cos(hip)]),0,
+              [-1.50,.45] if sign<0 else [-.45,1.50],255,36,.64)
+        hinge(thigh,'hip'+suffix,'1 0 0',hip,[-2.4,.9],330,38,.65)
+        hinge(thigh,'twist'+suffix,'0 1 0',0,[-.9,.9],165,22,.38)
+        E.SubElement(thigh,'geom',type='capsule',fromto=nums([0,0,0,-.045*sign,-a,0]),size='.078')
         shin=body(thigh,'Shin'+suffix,[-.045*sign,-a,0],[-.022*sign,-.206,.015])
         rotation(shin,X,knee)
-        hinge(shin,'knee'+suffix,'1 0 0',knee,[.01,2.34],365,32,.48)
-        E.SubElement(shin,'geom',type='capsule',fromto=nums([0,0,0,-.045*sign,-b,0]),size='.075')
+        hinge(shin,'knee'+suffix,'1 0 0',knee,[.01,2.8],365,32,.48)
+        E.SubElement(shin,'geom',type='capsule',fromto=nums([0,0,0,-.045*sign,-b,0]),size='.067')
         boot=body(shin,'Boot'+suffix,[-.045*sign,-b,0])
         rotation(boot,X,ankle)
         hinge(boot,'ankle'+suffix,'1 0 0',ankle,[-1.36,.91],225,18,.25)
-        hull(boot,[0,-.06,.043],[.105,.056,.18])
+        hinge(boot,'bank'+suffix,'0 0 1',0,[-.59,.59],155,17,.28)
+        hull(boot,[0,-.06,.043],[.083,.056,.163])
         boot.find('geom').set('name','shoe'+suffix)
         E.SubElement(boot,'site',type='box',name='sole'+suffix,pos='0 -.102 .043',size='.113 .028 .185')
+    # Avoid non-adjacent arm, leg, torso and rod interpenetration.
+    for part in world.iter('body'):
+        name=part.get('name').split('.')[0]
+        for g in part.findall('geom'):
+            if name in ('Head','Spine','Hips','Thigh','Shin','Boot'):
+                g.set('contype','18')
+            # Smooth forearm and palm shells can slide on the floor during push-off.
+            if name in ('Forearm','Wrist'):
+                g.set('priority','3')
+                g.set('friction','.17 .005 .0001')
+            if name in ('Forearm','Wrist','Pole'):
+                g.set('conaffinity','17')
     actuators=E.SubElement(doc,'actuator')
+    motors.sort(key=lambda motor:motor[0].startswith(('abduct','twist','bank')))
     for name,lim in motors:
         E.SubElement(actuators,'motor',name=name,joint=name,ctrllimited='true',ctrlrange=nums([-lim,lim]))
     sensors=E.SubElement(doc,'sensor')
@@ -235,7 +258,7 @@ def one_line(K):
     # Preserve the binary64 coefficients, including their original order and signs.
     data=base64.b64encode(K.astype('<f8').tobytes()).decode('ascii')
     height=str(H).removeprefix('0')
-    return f"import math,struct,base64;play=lambda p,v,t,w:[-(a*x+b*p[7]+c*t+(d*v[5]+e*v[6]+f*w))for r in[2*math.atan2(p[6],p[3])]for x in[r-max(-.1,min(.1,p[0]+{height}*math.sin(r)))]for a,b,c,d,e,f in struct.iter_unpack('<6d',base64.b64decode('{data}'))]"
+    return f"import math,struct,base64;play=lambda p,v,t,w:[-(a*x+b*p[7]+c*t+(d*(.7*v[5]-.3*v[0]/{height})+e*v[6]+f*w))for r in[2*math.atan2(p[6],p[3])]for x in[r-max(-.1,min(.1,p[0]+{height}*math.sin(r)))]for a,b,c,d,e,f in struct.iter_unpack('<6d',base64.b64decode('{data}'))]"
 
 if __name__=='__main__':
     xml=make()
@@ -251,7 +274,7 @@ if __name__=='__main__':
         j=m.joint(m.actuator(i).name)
         q=int(j.qposadr[0])
         joints[j.name]=dict(u=i,q=q,v=int(j.dofadr[0]),rest=float(m.qpos0[q]))
-    pole=dict(mass=RIG['Pole'][0],drop=DROP,reach=REACH,span=2*GRIP,
+    pole=dict(q=int(m.joint('polePose').qposadr[0]),mass=RIG['Pole'][0],drop=DROP,reach=REACH,span=2*GRIP,
               sites=[[m.site(k+s).id for k in ['palm','handle']] for s in ['.R','.L']])
-    (BASE/'feedback.json').write_text(json.dumps({'joints':joints,'slots':slots,'bodies':names,'grips':grips,'gain':K.tolist(),'height':H,'step':DT,'chest':m.body('Spine').id,'rod':m.body('Pole').id,'pole':pole,'mass':m.body_mass.sum()},indent=2))
+    (BASE/'feedback.json').write_text(json.dumps({'floor':m.geom('ground').id,'groundY':float(m.geom('ground').pos[1]),'joints':joints,'slots':slots,'bodies':names,'grips':grips,'gain':K.tolist(),'height':H,'step':DT,'chest':m.body('Spine').id,'rod':m.body('Pole').id,'pole':pole,'mass':m.body_mass.sum()},indent=2))
     print(m.body_mass.sum(),'kg',m.nv,'degrees of freedom',K)
