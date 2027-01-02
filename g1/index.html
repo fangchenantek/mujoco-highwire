@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unitree G1 · Highwire · 人形机器人钢索平衡与跌落实验室</title><style>/* The browser or an extension can insert siblings at either end of body. */
+body{margin:0}
+#labShell{width:100%;grid-template-columns:minmax(0,1fr)}
+#labShell>header{grid-row:1}
+#labShell>main{grid-row:2;min-width:0}
+#labShell>footer{grid-row:3}
+*{box-sizing:border-box}
+:root{--ink:#15293a;--line:#dce3e9;--accent:#007f78;--blue:#2566c1;--mono:Consolas,monospace;--gap:clamp(12px,1.25vw,24px);--side:clamp(226px,17.7vw,300px)}
+#labShell{margin:0;height:100dvh;display:grid;grid-template-rows:60px 1fr 29px;overflow:hidden;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:#f9fbfc;font-variant-numeric:tabular-nums}
+header,footer,header>div,.kv,label,h2,h3,.pair,.seg,.values,.legend,.viewtop,#state{display:flex;align-items:center}
+header{padding:0 var(--gap);background:#132637;color:#f8fbfc;gap:18px}
+.brand{font:bold 22px Arial;gap:9px;letter-spacing:-.6px}
+header strong{font-size:15px;letter-spacing:1px;padding-left:18px;border-left:1px solid #627080;font-weight:500}
+button,select{font:inherit;color:inherit;border:1px solid #cbd5dd;background:white;border-radius:5px;cursor:pointer;height:32px;padding:0 10px;white-space:nowrap}
+button:hover,select:hover,button.active{border-color:#59a9a6;color:#007770;background:#e3f5f2}
+button:active{transform:translateY(1px)}
+button:disabled,input:disabled{opacity:.42;cursor:default}
+.transport{gap:6px;margin-left:auto}header button,header select{border-color:#ffffff38;background:#213747;font-size:12px}
+#save{margin-left:10px;color:#96e4da;background:#124044;border-color:#307271}
+main{display:grid;grid-template-columns:var(--side) minmax(0,1fr) calc(var(--side) + 20px);min-height:0}
+aside{overflow:auto;z-index:2;background:#fbfcfd;scrollbar-width:thin;scrollbar-color:#c7d0d8 transparent}
+#data{border-left:1px solid #cad3dc}#params{border-right:1px solid #cad3dc}
+h2,h3,.kv,label,.viewtop{justify-content:space-between}
+h2{font-size:15px;letter-spacing:.04em;padding:15px var(--gap);margin:0;border-bottom:1px solid var(--line);background:white}
+em,small,h3 span{font:11px var(--mono);letter-spacing:.075em;color:#788c9b}
+section{padding:16px var(--gap);border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:none}
+h3{justify-content:flex-start;font-size:13px;gap:8px;letter-spacing:.04em;margin:0 0 10px}
+h3:before{content:'';background:var(--accent);width:3px;height:13px}
+h3 span,h3 input{margin-left:auto}
+.kv,label{min-height:29px;color:#526474;font-size:12px}
+b,output,time{font:600 13px var(--mono);color:var(--ink)}
+output{color:var(--accent)}
+input{margin:0;cursor:pointer;accent-color:var(--accent)}
+input[type=checkbox]{appearance:none;background:#c2ced7;border-radius:15px;width:31px;height:17px;padding:3px}
+input[type=checkbox]:after{display:block;content:'';background:white;border-radius:50%;width:11px;height:11px}
+input:checked{background:var(--accent)}
+input:checked:after{margin-left:auto}
+input[type=range]{width:100%;height:5px;margin:7px 0 14px}
+#tool{width:57%;font-size:12px;color:var(--ink);height:29px}
+#powerName{margin-top:4px}
+.pair{gap:8px;margin-top:7px}.pair button{flex:1}
+aside button{font-size:12px}
+.primary,#oil{width:100%;margin-top:10px}
+.primary{background:#007e76;border-color:#007e76;color:white}
+.primary:hover{background:#006762;color:white}
+#view{position:relative;overflow:hidden;background:linear-gradient(165deg,#f2f6f9 0%,#d5dfe7 70%,#c4d2db);isolation:isolate;user-select:none}
+#screen,#overlay,#tags,#loading{position:absolute;inset:0;width:100%;height:100%}
+#screen{touch-action:none;cursor:grab}#screen:active{cursor:grabbing}
+#overlay,#tags{pointer-events:none}
+.viewtop{position:absolute;top:17px;left:20px;right:18px;gap:8px;pointer-events:none}
+.case{font-size:16px;font-weight:600;letter-spacing:.06em}
+.case small{display:block;color:#00776f;font:bold 11px var(--mono);letter-spacing:.15em;margin-bottom:4px}
+.seg{gap:1px;border:1px solid #bdcbd5;border-radius:6px;background:#fffffff0;padding:3px;pointer-events:auto;box-shadow:0 1px 4px #253c4910}
+.seg button{height:26px;border:none;font-size:12px;background:transparent;border-radius:3px}
+.seg .active,.seg button:hover{color:#006e6a;background:#d9f0ee}
+#layers{position:absolute;bottom:16px;right:16px}#expand{font-size:18px}
+#state{position:absolute;top:68px;left:16px;background:#f5fafbe0;border-radius:4px;padding:4px 6px;gap:7px;color:#116660;font-size:12px}
+i{display:inline-block;width:7px;height:7px;border-radius:100%;background:#00a18c}
+time{font:12px var(--mono);border-left:1px solid #93a6b2;padding-left:10px;color:#40596c}
+#hint{position:absolute;bottom:23px;left:105px;color:#375161;font-size:12px;background:#eef5f9c9;padding:4px 7px;border-radius:4px}
+#loading{display:grid;place-items:center;background:#e4ecf3;color:#3b5265}
+.tag{position:absolute;padding:5px 7px;font-size:11px;white-space:nowrap;line-height:14px;color:#304a60;background:#ffffffeb;border-left:2px solid #62819a;border-radius:2px;box-shadow:0 1px 3px #17293418}
+.tag b{color:#1d4157;margin-left:8px;font-size:12px}
+.tag.teal{border-color:#009888;color:#007870}.tag.hot{border-color:#e07826;background:#fff5e7}
+.legend,.values{gap:10px}.legend span,.values b{flex:1}
+.legend{font-size:11px;color:#576d80}.legend span:before{content:'';display:inline-block;width:12px;height:3px;background:var(--accent);vertical-align:middle;margin-right:5px}
+.legend span+span:before{background:var(--blue)}
+.values{margin:4px 0}.values b{font-size:18px;letter-spacing:-.7px}
+#data canvas{display:block;width:100%;height:clamp(55px,8vh,100px);margin:6px 0}
+#events,p{font-size:12px;color:#4e6273;line-height:1.8;margin:0}
+#events span{font:11px var(--mono);color:#718596;margin-right:10px}
+footer{gap:20px;border-top:1px solid #ccd7df;color:#4a6578;font:11px var(--mono);padding:0 var(--gap);background:#eef3f7}
+footer i{margin-right:8px}#fps{margin-left:auto}
+#openL,#openR{display:none}
+main.wide{grid-template-columns:1fr}main.wide aside{display:none}
+@media(max-height:850px){section{padding:12px var(--gap)}h2{padding:11px var(--gap)}h3{margin-bottom:7px}.kv,label{min-height:25px}#labShell{grid-template-rows:53px 1fr 26px}}
+@media(max-height:740px){section{padding-block:8px}.kv,label{min-height:22px}input[type=range]{margin:4px 0 7px}aside button{height:28px}.values b{font-size:15px}}
+@media(max-width:1250px){#hint{display:none}header strong{font-size:13px}}
+@media(max-width:990px){main{display:block;position:relative}#view{height:100%}aside{position:absolute;top:0;bottom:56px;width:min(280px,87vw);display:none;box-shadow:0 6px 16px #182b3a25}aside.show{display:block}#data{right:0}#openL,#openR{display:block;position:absolute;bottom:13px;left:10px}#openR{right:10px;left:auto}#layers{bottom:12px;right:50%;transform:translateX(50%)}header strong,#expand,#hint{display:none}footer{gap:9px}}
+@media(max-width:650px){header{gap:4px;padding:0 6px}.brand{font-size:15px;gap:3px}.brand svg{width:20px}.transport{gap:3px}header button,header select,#save{padding:0 4px;font-size:11px;margin:0}#save{font-size:0}#save:after{content:'CSV';font-size:11px}.case{font-size:12px}.viewtop{left:12px;right:10px}.seg button{padding-inline:6px}#state{left:12px;top:60px}.tag{font-size:10px;padding:3px}.tag b{font-size:10px;margin-left:4px}footer span:nth-child(4),footer span:last-child{display:none}}
+@media(max-width:385px){.brand svg,#step{display:none}}
+#fallMeter:not([hidden]){position:absolute;top:102px;left:16px;padding:11px 13px;width:178px;border-radius:5px;border:1px solid #a7bfc8;background:#f7fcffff;color:#274558;font:12px var(--mono);pointer-events:none}
+#fallMeter small{display:block;color:#00776f;font:600 11px "Segoe UI",sans-serif}
+#fallMeter strong{font-size:19px;display:block;margin:6px 0 2px}
+#fallVelocity{display:block}
+.track{height:4px;background:#c8d8df;margin:12px 0 5px;position:relative}
+#fallMark{display:block;background:#0b9086;position:absolute;top:0;bottom:0}
+#fallMark:after{content:'';width:3px;height:10px;right:-1px;top:-3px;background:#d47414;position:absolute}
+.ticks{display:flex;justify-content:space-between;font-size:10px}
+#flightControls:not([hidden]){position:absolute;bottom:67px;left:50%;transform:translateX(-50%);width:min(590px,94%);display:flex;align-items:center;gap:12px;border:1px solid #b2c5cf;padding:12px 14px;border-radius:8px;background:#fbfdff;box-shadow:0 5px 20px #182f441c;z-index:5;white-space:nowrap}
+#flightControls b{font-size:12px;color:#00776f}
+#flightControls input{min-width:55px;flex:1}
+#watchClock{font:12px var(--mono);min-width:50px}
+#watchFall{border-color:#69aaa9;color:#006c66}
+
+
+#landing:not([hidden]){position:absolute;bottom:60px;left:50%;transform:translateX(-50%);border:1px solid #89b8b8;border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:12px;background:#f7fcffef;color:#18384a;white-space:nowrap}
+#landing button{width:auto;margin:0}
+#view.watching #landing{display:none}
+@media(max-width:650px){#fallMeter:not([hidden]){top:88px;left:12px;width:149px;padding:7px 9px}#flightControls b{display:none}#flightControls:not([hidden]){padding:8px;gap:5px}}
+
+#lang{font-weight:600;color:#80ede0;background:#233c50;border-color:#517085}
+:lang(en) header strong{letter-spacing:0}
+html:lang(en) header{gap:10px}
+html:lang(en) aside button{font-size:12px;padding-inline:6px}
+@media(max-width:1140px){header strong{display:none}}
+@media(max-width:720px){header{gap:4px}header button{padding:0 6px}#lang{display:block;font-size:11px}}
+
+#switchRobot{color:#61e5d4;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;padding:5px 9px;border:1px solid #35817e;border-radius:5px}
+#switchRobot:hover{background:#184644}
+@media(max-width:1280px){header strong{display:none}}
+@media(max-width:720px){#switchRobot{font-size:11px;padding:4px 5px}}
+@media(max-width:540px){.brand{display:none}header .transport{margin-left:auto}header .transport button,#labShell header button{padding:0 3px}}
+@media(max-width:355px){#step{display:none}}
+</style><link rel="icon" href="data:,"></head>
+<body>
+<div id="labShell">
+<header>
+<div class="brand"><svg width="34" height="35" viewBox="0 0 36 36" stroke="#58ddcc" stroke-width="2.1" stroke-linejoin="round" fill="none"><path d="M18 2 33 10.5 33 26 18 34 3 26V10.5Z M3 10.5 18 19 33 10.5 M18 19V34 M10 15V22L18 26 26 22V15 M10 7 25 15"/></svg>Highwire</div><strong>Unitree G1 · 人形机器人钢索平衡与跌落实验室</strong>
+<a id="switchRobot" data-g1="1">ENDO ↗</a>
+<div class="transport"><button id="pause" title="暂停 / 运行 [空格]">Ⅱ　暂停</button><button id="step" title="单物理步 2 ms">▷│ 单步</button><button id="reset" title="重置 [Home]">↺　重置</button><select id="speed" aria-label="仿真倍率"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option></select></div>
+<button id="save">⤓　导出 CSV</button>
+</header>
+<main>
+<aside id="params">
+<h2>试验设置 <em>INPUT</em></h2>
+<section><h3>模型与控制</h3>
+<div class="kv">试验对象<b>Unitree G1</b></div>
+<div class="kv">系统质量<b>36.34 kg</b></div>
+<div class="kv">钢索高度 / 直径<b>20 m / 46 mm</b></div>
+<label>主动平衡 <input type=checkbox id="assist" checked></label>
+<label title="自动限制跌落画面到 0.25 倍速">跌落慢放 · 0.25× <input type=checkbox id="slowFall" checked></label>
+<label>失足后松杆 <input type=checkbox id="dropPole" checked></label>
+<div class="kv">握持偏差<b id="gripError"></b></div><div class="kv">沿索位移<b id="travel"></b></div><div class="pair"><button id="back">后撤步</button><button id="forward">向前步</button></div>
+</section>
+<section><h3>外部扰动</h3>
+<label>加载方式<select id="tool"><option value="hand">横向推力</option><option value="baseball">棒球 · 145 g</option><option value="basketball">篮球 · 620 g</option><option value="bowling">保龄球 · 5 kg</option><option value="banana">香蕉 · 190 g</option></select></label>
+<label><span id="powerName">推力 · 140 ms</span><output id="forceVal"></output></label>
+<input id="power" type=range min=5 max=220 step=5 value=20 aria-label="加载幅值">
+<div class="pair"><button id="left">← 负 X</button><button id="right">正 X →</button></div>
+<button class="primary" id="drop">执行失稳试验　165 N →</button>
+</section>
+<section><h3>环境条件<input type=checkbox id="breeze" aria-label="开启风场"></h3>
+<label>水平风力上限<output id="windVal"></output></label>
+<input id="wind" type=range min=0 max=30 step=.5 value=6 aria-label="风力">
+<label>风向 · X 至 Z<output id="dirVal"></output></label>
+<input id="dir" type=range min=0 max=360 value=0 aria-label="风向">
+<label>随机风向与强度<input type=checkbox id="randomWind"></label>
+<div class="kv">索面摩擦系数<b id="friction"></b></div>
+<button id="oil">施加油膜 · 7 s</button></section>
+</aside>
+<div id="view">
+<canvas id="screen"></canvas><canvas id="overlay"></canvas>
+<div class="viewtop"><div class="case"><small><span id="phaseNo">G1  /  29 DOF</span></small><span id="phaseName">钢索平衡与跌落 · LQR</span></div>
+<div class="seg" id="cams"><button class="active" data-view="0">跟随</button><button data-view="1">正视</button><button data-view="2">侧视</button><button data-view="3">全景</button></div></div>
+<div id="tags"></div>
+<div id="state"><i></i><span id="mode"></span><time id="clock">0.000 s</time></div>
+<div id="hint">点选部件施力　·　拖动旋转　·　滚轮缩放</div>
+<div class="seg" id="layers"><button id="com" class="active">重心</button><button id="forces" class="active">受力</button><button id="more">全部部件</button><button id="expand" title="展开视域">⛶</button></div>
+<button id="openL">设置</button><button id="openR">监测</button>
+<div id="fallMeter" hidden>
+  <small id="fallLabel">跌落跟踪</small>
+  <strong id="fallAltitude"></strong>
+  <span id="fallVelocity"></span>
+  <div class="track"><i id="fallMark"></i></div>
+  <div class="ticks"><b>20</b><b>15</b><b>10</b><b>5</b><b>0 m</b></div>
+</div>
+<div id="flightControls" hidden>
+  <b>跌落回看 · 0.25×</b><button id="playFall">暂停</button>
+  <input type="range" id="seekFall" min="0" value="0" aria-label="跌落时间轴">
+  <output id="watchClock"></output><button id="closeFall">返回现场</button>
+</div>
+<div id="landing" hidden><strong>落地静止</strong><button id="watchFall">回看跌落</button><button id="again" class="primary">重置</button></div>
+<div id="loading">载入动力学模型 …</div>
+</div>
+<aside id="data"><h2>实时监测 <em>TELEMETRY</em></h2>
+<section><h3>姿态响应<span>6 s</span></h3>
+<div class="legend"><span>躯干侧倾</span><span>平衡杆</span></div>
+<div class="values"><b id="tilt">0°</b><b id="pole">0°</b></div>
+<canvas id="angles"></canvas>
+<div class="kv">重心距地<b id="alt"></b></div>
+<div class="kv">骨盆垂直速度<b id="vy"></b></div></section>
+<section><h3>足底法向力<span>6 s</span></h3>
+<div class="legend"><span>左脚</span><span>右脚</span></div>
+<div class="values"><b id="fl"></b><b id="fr"></b></div>
+<canvas id="loads"></canvas>
+<div class="kv">实时风载<b id="windNow"></b></div></section>
+<section><h3>地面接触<span id="contact">未触地</span></h3>
+<div class="kv">首次触地<b id="impact"></b></div>
+<div class="kv">触地时刻<b id="tHit"></b></div>
+<div class="kv" title="机器人各部位地面法向力之和，不含平衡杆">法向合力<b id="normal"></b></div>
+<div class="kv" title="仿真接触模型的峰值，不能作为实物冲击指标">冲击峰值<b id="peak"></b></div>
+<div class="kv" title="首次触地前一个物理步的骨盆下落速度">触地前速度<b id="hitSpeed"></b></div>
+<div class="kv" title="按躯干朝向分类">倒地姿态<b id="restPose"></b></div>
+<p id="groundParts"></p></section>
+<section><h3>事件记录</h3><div id="events"></div></section>
+</aside>
+</main>
+<footer><span><i></i>MuJoCo 3.15.0</span><span>步长 2 ms / 0.33 ms</span><span>控制频率 500 Hz</span><span>29 路驱动</span><span id="fps"></span><span><a style="color:inherit" href="./notices.txt" target="_blank" rel="noopener">Licenses</a></span></footer>
+</div>
+<script type="application/octet-stream" id="endo-glb"></script>
+<script src="./app.js?v=553b191fd6738e2d"></script></body></html>

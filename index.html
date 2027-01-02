@@ -107,11 +107,19 @@ html:lang(en) header{gap:10px}
 html:lang(en) aside button{font-size:12px;padding-inline:6px}
 @media(max-width:1140px){header strong{display:none}}
 @media(max-width:720px){header{gap:4px}header button{padding:0 6px}#lang{display:block;font-size:11px}}
+
+#switchRobot{color:#61e5d4;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;padding:5px 9px;border:1px solid #35817e;border-radius:5px}
+#switchRobot:hover{background:#184644}
+@media(max-width:1280px){header strong{display:none}}
+@media(max-width:720px){#switchRobot{font-size:11px;padding:4px 5px}}
+@media(max-width:540px){.brand{display:none}header .transport{margin-left:auto}header .transport button,#labShell header button{padding:0 3px}}
+@media(max-width:355px){#step{display:none}}
 </style><link rel="icon" href="data:,"></head>
 <body>
 <div id="labShell">
 <header>
 <div class="brand"><svg width="34" height="35" viewBox="0 0 36 36" stroke="#58ddcc" stroke-width="2.1" stroke-linejoin="round" fill="none"><path d="M18 2 33 10.5 33 26 18 34 3 26V10.5Z M3 10.5 18 19 33 10.5 M18 19V34 M10 15V22L18 26 26 22V15 M10 7 25 15"/></svg>Highwire</div><strong>人形机器人钢索平衡与跌落实验室</strong>
+<a id="switchRobot">G1 ↗</a>
 <div class="transport"><button id="pause" title="暂停 / 运行 [空格]">Ⅱ　暂停</button><button id="step" title="单物理步 2 ms">▷│ 单步</button><button id="reset" title="重置 [Home]">↺　重置</button><select id="speed" aria-label="仿真倍率"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option></select></div>
 <button id="save">⤓　导出 CSV</button>
 </header>
@@ -192,7 +200,7 @@ html:lang(en) aside button{font-size:12px;padding-inline:6px}
 </main>
 <footer><span><i></i>MuJoCo 3.15.0</span><span>步长 2 ms</span><span>控制频率 500 Hz</span><span>20 路驱动</span><span id="fps"></span><span>Y ↑　SI</span></footer>
 </div>
-<script type="application/octet-stream" id="endo-glb"></script><script src="./mesh-e8003f71c9a6.js"></script><script src="./app-33fc6a649fc1.js"></script></body><!-- Endo.glb is a separate user-provided asset. Code notices:
+<script type="application/octet-stream" id="endo-glb"></script><script src="./mesh-e8003f71c9a6.js"></script><script src="./app-2cb290565014.js"></script></body><!-- Endo.glb is a separate user-provided asset. Code notices:
 MIT License
 
 Copyright (c) 2026-2027 Fang Chen
