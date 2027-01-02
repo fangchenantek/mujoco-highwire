@@ -4,7 +4,7 @@ Original simulation code and documentation in this version use the [MIT license]
 
 | Component | Source and terms |
 | --- | --- |
-| Rendering helpers in `v61/` | Signal Lost · The Tenth Heartbeat, © 2026 易玖智能科技 (E9) and 老方 (FANG CHEN) · [MIT](licenses/V61-MIT.txt) |
+| Rendering helpers in `v61/` | Signal Lost · The Tenth Heartbeat, © 2026 易玖智能科技 (E9) and Fang Chen · [MIT](licenses/V61-MIT.txt) |
 | Three.js | [Three.js](https://github.com/mrdoob/three.js) · [MIT](licenses/THREE.txt) |
 | MuJoCo WebAssembly | [Google DeepMind](https://github.com/google-deepmind/mujoco) · [Apache 2.0](licenses/LICENSE) · [notices](licenses/LICENSES_THIRD_PARTY.md) |
 | Endo.glb | Project-provided demonstration mesh. The respective owners retain rights to artwork, designs and branding. The code license grants no separate rights to these assets or their appearance in screenshots or recordings. |

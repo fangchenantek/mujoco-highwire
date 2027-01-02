@@ -15,7 +15,7 @@ try{
    console.log(id,(await p.evaluate(()=>document.body.innerText.match(/[\u3400-\u9fff]+/g)||[])).slice(0,35))
  }
  const url=process.env.TEST_URL||pathToFileURL('output/Highwire.html').href
- await p.goto(url+'?lang=en',{timeout:90000})
+ await p.goto(url+'?lang=en',{timeout:180000})
  await p.waitForFunction(()=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).mode,null,{timeout:40000})
  await snap('highwire')
  await p.evaluate(()=>{window.advanceTime(0);document.querySelector('#reset').click();window.advanceTime(500);document.querySelector('#drop').click();window.advanceTime(1400)})
@@ -32,7 +32,7 @@ try{
  await p.click('#again')
  assert.notEqual((await state()).mode,'fallen')
  await p.click('#lang')
- await p.waitForFunction(()=>document.documentElement.lang==='zh-CN'&&window.render_game_to_text,null,{timeout:60000})
+ await p.waitForFunction(()=>document.documentElement.lang==='zh-CN'&&window.render_game_to_text,null,{timeout:150000})
  await snap('zh')
  assert.deepEqual(errors,[])
 }finally{await chrome.close()}

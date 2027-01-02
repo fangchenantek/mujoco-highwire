@@ -1,5 +1,7 @@
 # Highwire　/　Humanoid Balance & Fall Lab
 
+**Fang Chen**　 ·　 Developed with GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
+
 [简体中文](README.zh-CN.md)　 ·　 **[Launch the lab](https://fangchenantek.github.io/mujoco-highwire/?lang=en)**　 ·　 [Offline HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [Watch a fall](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **20 m above ground　 ·　 2 ms integration　 ·　 20 driven axes　 ·　 MuJoCo 3.15 + Three.js**
@@ -34,7 +36,9 @@ Download the offline file and open it in current desktop Chrome or Edge with Web
 
 ### Origins
 
-Inspired by [Trinkle23897](https://github.com/Trinkle23897) and the compact pen-spinning controller. Developed with GPT-6.3 Astra. This project is independent.
+[Fang Chen](https://github.com/fangchenantek) proposed the experiments, inspected replays and challenged assumptions. **GPT-6.3 ASTRA in Codex** collaborated on the controllers, simulator integration, tests and analysis. This iteration between human observation and code revision is our practice of **Heuristic Learning**.
+
+Inspired by [Trinkle23897](https://github.com/Trinkle23897). The author’s [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) reports using 6.2 and 6.3 Astra. Our implementation is independent.
 
 [Beating Neural Nets · Unitree](https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree) · [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)
 

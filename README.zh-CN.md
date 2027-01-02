@@ -1,5 +1,7 @@
 # Highwire　/　人形机器人钢索平衡与跌落实验室
 
+**Fang Chen**　 ·　 协作开发 GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
+
 [English](README.md)　 ·　 **[打开在线实验](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 [下载离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **20 米钢索　 ·　 2 毫秒积分　 ·　 20 路驱动　 ·　 MuJoCo 3.15 + Three.js**
@@ -34,7 +36,9 @@
 
 ### 致谢
 
-灵感来自 [Trinkle23897](https://github.com/Trinkle23897) 的机械手转笔实验。在 GPT-6.3 Astra 环境下开发，独立实现。
+[Fang Chen](https://github.com/fangchenantek) 提出实验问题、观察回放、质疑控制假设。**Codex 中的 GPT-6.3 ASTRA** 参与控制器编写、仿真接入、测试和数据分析。人的观察与代码修改反复交替，构成了我们这次**启发式学习（Heuristic Learning）**实践。
+
+灵感来自 [Trinkle23897](https://github.com/Trinkle23897) 的实验。作者在 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) 中说明使用了 6.2 和 6.3 Astra。这里的机器人实验由我们独立实现。
 
 [Beating Neural Nets · Unitree](https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree) · [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)
 
