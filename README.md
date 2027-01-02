@@ -8,6 +8,12 @@ How long can ankle and torso feedback, corrective steps and a two-handed pole ke
 
 ![Highwire on the cable, with loads and live sensor traces](docs/balance.jpg)
 
+### The question at ground level
+
+We kept watching the last second of each fall. Sometimes the robot stopped on its back. Sometimes an arm was trapped underneath, or the knees crossed as it rolled onto one side. That last frame became the starting question for [RiseLab](https://github.com/fangchenantek/riselab). Could a compact controller get up from such different poses and stay upright?
+
+The two labs share a research question. RiseLab generates new passive drops with its own mass distribution, so it does not replay these exact landings.
+
 ### Run a first experiment
 
 1. Click a body part to apply a short push. Watch the left and right foot loads change. Try a step, an oil film, a crosswind or a projectile.
@@ -33,4 +39,3 @@ Inspired by [Trinkle23897](https://github.com/Trinkle23897) and the compact pen-
 [Beating Neural Nets · Unitree](https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree) · [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)
 
 [MIT code](LICENSE)　 ·　 [Third-party notices and visual assets](NOTICE.md)
-
