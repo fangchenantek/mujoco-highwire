@@ -1,14 +1,14 @@
-# Highwire　/　Humanoid Balance & Fall Lab
+[![Highwire · Fang Chen](docs/masthead.svg)](https://fangchenantek.github.io/mujoco-highwire/?lang=en)
+
+[简体中文](README.zh-CN.md)　 ·　 **[Launch the lab](https://fangchenantek.github.io/mujoco-highwire/?lang=en)**　 ·　 [Offline HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [HD video](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **Fang Chen**　 ·　 Developed with GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
 
-[简体中文](README.zh-CN.md)　 ·　 **[Launch the lab](https://fangchenantek.github.io/mujoco-highwire/?lang=en)**　 ·　 [Offline HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [Watch a fall](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
+[![From loss of support to ground impact](docs/demo.gif)](https://fangchenantek.github.io/mujoco-highwire/?lang=en)
 
 **20 m above ground　 ·　 2 ms integration　 ·　 20 driven axes　 ·　 MuJoCo 3.15 + Three.js**
 
 How long can ankle and torso feedback, corrective steps and a two-handed pole keep a simulated humanoid on a wire?
-
-![Highwire on the cable, with loads and live sensor traces](docs/balance.jpg)
 
 ### The question at ground level
 
@@ -22,7 +22,15 @@ The two labs share a research question. RiseLab generates new passive drops with
 2. Choose **Trigger fall** to apply a lateral impulse. The follow camera descends with the robot. Slow fall changes playback speed only.
 3. After impact, the simulation runs until the body settles. **Replay fall** scrubs through recorded states without altering the settled pose. Export CSV or reset for another trial.
 
-![Frame from a recorded descent](docs/fall.jpg)
+<table>
+<tr><td width="50%"><a href="docs/balance.jpg"><img src="docs/balance.jpg" alt="01　Balancing with a two-handed grip"></a></td><td width="50%"><a href="docs/release.jpg"><img src="docs/release.jpg" alt="02　Tipping and losing support"></a></td></tr>
+<tr><td><sub>01　Balancing with a two-handed grip</sub></td><td><sub>02　Tipping and losing support</sub></td></tr>
+</table>
+
+<table>
+<tr><td width="50%"><a href="docs/fall.jpg"><img src="docs/fall.jpg" alt="03　Free fall · tracking the descent"></a></td><td width="50%"><a href="docs/landing.jpg"><img src="docs/landing.jpg" alt="04　At rest · inspecting ground contacts"></a></td></tr>
+<tr><td><sub>03　Free fall · tracking the descent</sub></td><td><sub>04　At rest · inspecting ground contacts</sub></td></tr>
+</table>
 
 ### What the instruments measure
 

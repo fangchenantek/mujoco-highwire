@@ -1,14 +1,14 @@
-# Highwire　/　人形机器人钢索平衡与跌落实验室
+[![Highwire · Fang Chen](docs/masthead.svg)](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)
+
+[English](README.md)　 ·　 **[打开在线实验](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 [下载离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **Fang Chen**　 ·　 协作开发 GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
 
-[English](README.md)　 ·　 **[打开在线实验](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 [下载离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
+[![从钢索失稳到地面碰撞](docs/demo.gif)](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)
 
 **20 米钢索　 ·　 2 毫秒积分　 ·　 20 路驱动　 ·　 MuJoCo 3.15 + Three.js**
 
 双手握杆，腰踝联动，必要时向前或向后补步。外界扰动多大时，机器人会失去支撑？
-
-![钢索上的机器人及足底载荷](docs/balance.jpg)
 
 ### 问题从落地那一刻开始
 
@@ -22,7 +22,15 @@
 2. 点「执行失稳试验」施加侧向推力。镜头会跟随机器人下落，慢放只改变播放速度。
 3. 触地后继续计算，静止后自动暂停。可以「回看跌落」、拖动时间轴、导出 CSV 或重置。回看不会改变最后的落地状态。
 
-![跌落中的录像帧](docs/fall.jpg)
+<table>
+<tr><td width="50%"><a href="docs/balance.jpg"><img src="docs/balance.jpg" alt="01　平衡状态 · 双手握杆"></a></td><td width="50%"><a href="docs/release.jpg"><img src="docs/release.jpg" alt="02　失稳 · 足底载荷消失"></a></td></tr>
+<tr><td><sub>01　平衡状态 · 双手握杆</sub></td><td><sub>02　失稳 · 足底载荷消失</sub></td></tr>
+</table>
+
+<table>
+<tr><td width="50%"><a href="docs/fall.jpg"><img src="docs/fall.jpg" alt="03　自由跌落 · 镜头跟随"></a></td><td width="50%"><a href="docs/landing.jpg"><img src="docs/landing.jpg" alt="04　静止 · 查看最终接触位置"></a></td></tr>
+<tr><td><sub>03　自由跌落 · 镜头跟随</sub></td><td><sub>04　静止 · 查看最终接触位置</sub></td></tr>
+</table>
 
 ### 实验边界
 
