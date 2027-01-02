@@ -1,7 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highwire · 人形机器人钢索平衡与跌落实验室</title><style>*{box-sizing:border-box}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highwire · 人形机器人钢索平衡与跌落实验室</title><style>/* The browser or an extension can insert siblings at either end of body. */
+body{margin:0}
+#labShell{width:100%;grid-template-columns:minmax(0,1fr)}
+#labShell>header{grid-row:1}
+#labShell>main{grid-row:2;min-width:0}
+#labShell>footer{grid-row:3}
+*{box-sizing:border-box}
 :root{--ink:#15293a;--line:#dce3e9;--accent:#007f78;--blue:#2566c1;--mono:Consolas,monospace;--gap:clamp(12px,1.25vw,24px);--side:clamp(226px,17.7vw,300px)}
-body{margin:0;height:100dvh;display:grid;grid-template-rows:60px 1fr 29px;overflow:hidden;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:#f9fbfc;font-variant-numeric:tabular-nums}
+#labShell{margin:0;height:100dvh;display:grid;grid-template-rows:60px 1fr 29px;overflow:hidden;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:#f9fbfc;font-variant-numeric:tabular-nums}
 header,footer,header>div,.kv,label,h2,h3,.pair,.seg,.values,.legend,.viewtop,#state{display:flex;align-items:center}
 header{padding:0 var(--gap);background:#132637;color:#f8fbfc;gap:18px}
 .brand{font:bold 22px Arial;gap:9px;letter-spacing:-.6px}
@@ -69,7 +75,7 @@ footer{gap:20px;border-top:1px solid #ccd7df;color:#4a6578;font:11px var(--mono)
 footer i{margin-right:8px}#fps{margin-left:auto}
 #openL,#openR{display:none}
 main.wide{grid-template-columns:1fr}main.wide aside{display:none}
-@media(max-height:850px){section{padding:12px var(--gap)}h2{padding:11px var(--gap)}h3{margin-bottom:7px}.kv,label{min-height:25px}body{grid-template-rows:53px 1fr 26px}}
+@media(max-height:850px){section{padding:12px var(--gap)}h2{padding:11px var(--gap)}h3{margin-bottom:7px}.kv,label{min-height:25px}#labShell{grid-template-rows:53px 1fr 26px}}
 @media(max-height:740px){section{padding-block:8px}.kv,label{min-height:22px}input[type=range]{margin:4px 0 7px}aside button{height:28px}.values b{font-size:15px}}
 @media(max-width:1250px){#hint{display:none}header strong{font-size:13px}}
 @media(max-width:990px){main{display:block;position:relative}#view{height:100%}aside{position:absolute;top:0;bottom:56px;width:min(280px,87vw);display:none;box-shadow:0 6px 16px #182b3a25}aside.show{display:block}#data{right:0}#openL,#openR{display:block;position:absolute;bottom:13px;left:10px}#openR{right:10px;left:auto}#layers{bottom:12px;right:50%;transform:translateX(50%)}header strong,#expand,#hint{display:none}footer{gap:9px}}
@@ -103,6 +109,7 @@ html:lang(en) aside button{font-size:12px;padding-inline:6px}
 @media(max-width:720px){header{gap:4px}header button{padding:0 6px}#lang{display:block;font-size:11px}}
 </style><link rel="icon" href="data:,"></head>
 <body>
+<div id="labShell">
 <header>
 <div class="brand"><svg width="34" height="35" viewBox="0 0 36 36" stroke="#58ddcc" stroke-width="2.1" stroke-linejoin="round" fill="none"><path d="M18 2 33 10.5 33 26 18 34 3 26V10.5Z M3 10.5 18 19 33 10.5 M18 19V34 M10 15V22L18 26 26 22V15 M10 7 25 15"/></svg>Highwire</div><strong>人形机器人钢索平衡与跌落实验室</strong>
 <div class="transport"><button id="pause" title="暂停 / 运行 [空格]">Ⅱ　暂停</button><button id="step" title="单物理步 2 ms">▷│ 单步</button><button id="reset" title="重置 [Home]">↺　重置</button><select id="speed" aria-label="仿真倍率"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option></select></div>
@@ -184,6 +191,7 @@ html:lang(en) aside button{font-size:12px;padding-inline:6px}
 </aside>
 </main>
 <footer><span><i></i>MuJoCo 3.15.0</span><span>步长 2 ms</span><span>控制频率 500 Hz</span><span>20 路驱动</span><span id="fps"></span><span>Y ↑　SI</span></footer>
+</div>
 <script type="application/octet-stream" id="endo-glb"></script><script src="./mesh-e8003f71c9a6.js"></script><script src="./app-33fc6a649fc1.js"></script></body><!-- Endo.glb is a separate user-provided asset. Code notices:
 MIT License
 
