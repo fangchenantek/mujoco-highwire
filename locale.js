@@ -22,6 +22,9 @@ sw.onclick=()=>{
  location.href=url.href
 }
 document.querySelector('header').append(sw)
+const other=document.getElementById('switchRobot')
+const base=location.protocol==='file:'?'https://fangchenantek.github.io/mujoco-highwire/':'./'
+other.href=(other.dataset.g1?'../':base+'g1/')+'?lang='+(en?'en':'zh')
 if(en){
  function update(n){
    if(n.nodeType===3){

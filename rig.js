@@ -7,7 +7,7 @@ const {PI}=Math
 const V=T.Vector3
 export const span=7.6
 // Plain satin aluminium tube, matte rubber grips and flush end plugs.
-export function buildPole(p){
+export function buildPole(p,grip=.455){
  const rod=group(p)
  rod.name='Pole'
  const geo=new T.CylinderGeometry(.5,.5,1,40)
@@ -16,7 +16,7 @@ export function buildPole(p){
  const rubber=new T.MeshStandardMaterial({color:0x20252a,roughness:.81})
  cyl(tube,0,3.884,.044)
  for(const sign of [-1,1]){
-   cyl(rubber,sign*.455,.193,.053)
+   cyl(rubber,sign*grip,.193,.053)
    cyl(rubber,sign*1.946,.008,.044)
  }
  batch(rod)

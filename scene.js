@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {texture,group,box,batch} from './v61/art'
 import {finish} from './v61/materials'
-export function labScene(scene,renderer,y){
+export function labScene(scene,renderer,y,g1=false){
   scene.background=new T.Color(0xe4ebf1)
   scene.fog=new T.FogExp2(0xe4ebf1,.033)
   const env=texture(1024,512,c=>{
@@ -55,7 +55,7 @@ export function labScene(scene,renderer,y){
     c.fillStyle='#4f687b';c.font='bold 16px monospace'
     c.fillText('X+',441,-10);c.fillText('Z+',10,457)
   })
-  marking(-3.6,-1.6,2.6,.5,c=>{c.fillStyle='#607b8f';c.font='bold 84px Arial';c.fillText('ENDO    /    01',34,100);c.font='40px monospace';c.fillText('DYNAMICS     TEST     AREA',38,160)})
+  marking(-3.6,-1.6,2.6,.5,c=>{c.fillStyle='#607b8f';c.font='bold 84px Arial';c.fillText(g1?'UNITREE   /   G1':'ENDO    /    01',34,100);c.font='40px monospace';c.fillText('DYNAMICS     TEST     AREA',38,160)})
   const dark=finish(0x34495c),alloy=finish(0xa8bcc7),accent=finish(0xe09034,'paint')
   for(const sign of [-1,1]){
     const z=sign*7.6,stand=group(scene)
@@ -88,7 +88,7 @@ export function labScene(scene,renderer,y){
     const g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'#10253bea');g.addColorStop(.45,'#18314680');g.addColorStop(1,'#213b5000')
     c.fillStyle=g;c.fillRect(0,0,128,128)
   })
-  const shadows=Array.from({length:15},(_,i)=>{
+  const shadows=Array.from({length:g1?30:15},(_,i)=>{
     const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:soft,depthWrite:false,transparent:true}))
     m.rotation.x=-Math.PI/2;scene.add(m);return m
   })

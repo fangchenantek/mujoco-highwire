@@ -1,12 +1,22 @@
 [![Highwire · Fang Chen](docs/masthead.svg)](https://fangchenantek.github.io/mujoco-highwire/?lang=en)
 
-[简体中文](README.zh-CN.md)　 ·　 **[Launch the lab](https://fangchenantek.github.io/mujoco-highwire/?lang=en)**　 ·　 [Offline HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [HD video](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
+[简体中文](README.zh-CN.md)　 ·　 **[ENDO-01 lab](https://fangchenantek.github.io/mujoco-highwire/?lang=en)**　 ·　 **[Unitree G1 lab](https://fangchenantek.github.io/mujoco-highwire/g1/?lang=en)**　 ·　 [ENDO offline HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [HD video](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **Fang Chen**　 ·　 Developed with GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
 
+<table>
+<tr><td width="50%"><a href="https://fangchenantek.github.io/mujoco-highwire/?lang=en"><b>01　ENDO-01 ↗</b></a></td><td width="50%"><a href="https://fangchenantek.github.io/mujoco-highwire/g1/?lang=en"><b>02　Unitree G1 ↗</b></a></td></tr>
+<tr><td><a href="https://fangchenantek.github.io/mujoco-highwire/?lang=en"><img src="docs/balance.jpg" alt="ENDO-01"></a></td><td><a href="https://fangchenantek.github.io/mujoco-highwire/g1/?lang=en"><img src="docs/g1-en.jpg" alt="Unitree G1"></a></td></tr>
+<tr><td>20 axes · 112 kg body + 6 kg pole</td><td>29 axes · 33.34 kg body + 3 kg pole</td></tr>
+</table>
+
+**Watch the load transfer.** Choose **Step forward** in the [G1 lab](https://fangchenantek.github.io/mujoco-highwire/g1/?lang=en). As the left foot unloads to 0 N, the right foot carries the load. When both feet return to the cable, try a 20 N lateral push. Reset, then trigger a 165 N fall. Repeat with pole release disabled.
+
+The [G1 controller](g1/README.md) uses the measured body, joint and pole state to correct 29 motor torques. Each command targets 4 cm of travel over two foot placements. Contact and friction determine the actual displacement. The masses, controllers and default pushes differ, so these demonstrations cannot rank the robots.
+
 [![From loss of support to ground impact](docs/demo.gif)](https://fangchenantek.github.io/mujoco-highwire/?lang=en)
 
-**20 m above ground　 ·　 2 ms integration　 ·　 20 driven axes　 ·　 MuJoCo 3.15 + Three.js**
+**20 m above ground　 ·　 2 ms integration　 ·　 20 / 29 driven axes　 ·　 MuJoCo 3.15 + Three.js**
 
 How long can ankle and torso feedback, corrective steps and a two-handed pole keep a simulated humanoid on a wire?
 
@@ -34,7 +44,7 @@ The two labs share a research question. RiseLab generates new passive drops with
 
 ### What the instruments measure
 
-The 112 kg humanoid and 6 kg pole are separate bodies. [Feedback](feedback.json) and [joint control](physics.js) drive an articulated model on a fixed cable. [Flight recording](flight.js) retains a short lead-in, samples the descent every 8 ms and records 0.8 s after first contact. CSV contains time, roll, pole angle, foot loads, wind, friction, floor force and motor torques.
+The 112 kg ENDO-01 humanoid and 6 kg pole are separate bodies. [Feedback](feedback.json) and [joint control](physics.js) drive an articulated model on a fixed cable. [Flight recording](flight.js) retains a short lead-in, samples the descent every 8 ms and records 0.8 s after first contact. CSV contains time, roll, pole angle, foot loads, wind, friction, floor force and motor torques.
 
 Ground load sums normal forces on the robot, excluding the pole. Peak force is sensitive to integration, geometry and contact settings. This model has no validated material failure or injury model. It cannot predict hardware survivability. **The experiment ends at rest.** Get-up experiments use a different body in [RiseLab](https://github.com/fangchenantek/riselab).
 

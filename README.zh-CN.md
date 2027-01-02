@@ -1,12 +1,22 @@
 [![Highwire · Fang Chen](docs/masthead.svg)](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)
 
-[English](README.md)　 ·　 **[打开在线实验](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 [下载离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
+[English](README.md)　 ·　 **[ENDO-01 实验室](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)**　 ·　 **[宇树 G1 实验室](https://fangchenantek.github.io/mujoco-highwire/g1/?lang=zh)**　 ·　 [ENDO 离线 HTML](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire.html)　 ·　 [观看跌落录像](https://github.com/fangchenantek/mujoco-highwire/releases/latest/download/Highwire-demo.mp4)
 
 **Fang Chen**　 ·　 协作开发 GPT-6.3 ASTRA　 ·　 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/)
 
+<table>
+<tr><td width="50%"><a href="https://fangchenantek.github.io/mujoco-highwire/?lang=zh"><b>01　ENDO-01 ↗</b></a></td><td width="50%"><a href="https://fangchenantek.github.io/mujoco-highwire/g1/?lang=zh"><b>02　Unitree G1 ↗</b></a></td></tr>
+<tr><td><a href="https://fangchenantek.github.io/mujoco-highwire/?lang=zh"><img src="docs/balance.jpg" alt="ENDO-01"></a></td><td><a href="https://fangchenantek.github.io/mujoco-highwire/g1/?lang=zh"><img src="docs/g1-zh.jpg" alt="Unitree G1"></a></td></tr>
+<tr><td>双手握杆 · 20 轴 · 本体 112 kg ＋ 杆 6 kg</td><td>全身反馈 · 29 轴 · 本体 33.34 kg ＋ 杆 3 kg</td></tr>
+</table>
+
+**先试一次移重。** 在 [G1 页面](https://fangchenantek.github.io/mujoco-highwire/g1/?lang=zh)点击「向前步」，观察左脚的法向力降到 0 N，右脚接过载荷。等双脚重新落索后，试着横推 20 N，再重置并执行 165 N 失稳试验。一个勾选框决定机器人脱索时是否松杆。
+
+G1 使用[独立设计的控制器](g1/README.md)，根据机身、关节和平衡杆的状态修正 29 路力矩。前进或后退一次，双脚依次迈步，目标位移约 4 厘米。实际位移由接触和摩擦决定。两台机器人的质量、控制器和默认推力不同，不能据此给机型排名。
+
 [![从钢索失稳到地面碰撞](docs/demo.gif)](https://fangchenantek.github.io/mujoco-highwire/?lang=zh)
 
-**20 米钢索　 ·　 2 毫秒积分　 ·　 20 路驱动　 ·　 MuJoCo 3.15 + Three.js**
+**20 米钢索　 ·　 2 毫秒积分　 ·　 20 / 29 路驱动　 ·　 MuJoCo 3.15 + Three.js**
 
 双手握杆，腰踝联动，必要时向前或向后补步。外界扰动多大时，机器人会失去支撑？
 
@@ -34,13 +44,13 @@
 
 ### 实验边界
 
-112 kg 的本体和 6 kg 的平衡杆是独立刚体。固定钢索上的运动由[反馈系数](feedback.json)与[关节控制器](physics.js)驱动。[跌落记录器](flight.js)保留一小段失稳前画面，每 8 ms 采样一次，记录到首次触地后 0.8 秒。CSV 可查时间、躯干侧倾、杆角度、足底载荷、风力、摩擦、地面反力和关节力矩。
+ENDO-01 的 112 kg 本体和 6 kg 的平衡杆是独立刚体。固定钢索上的运动由[反馈系数](feedback.json)与[关节控制器](physics.js)驱动。[跌落记录器](flight.js)保留一小段失稳前画面，每 8 ms 采样一次，记录到首次触地后 0.8 秒。CSV 可查时间、躯干侧倾、杆角度、足底载荷、风力、摩擦、地面反力和关节力矩。
 
 地面法向合力只统计本体，排除平衡杆。冲击峰值受积分步长、接触参数、碰撞形状影响，未标定材料破坏，不能推断真机是否能承受跌落。**本实验到落地静止为止。** 起身实验使用另一套本体，见 [RiseLab](https://github.com/fangchenantek/riselab)。
 
 ### 本地运行
 
-下载离线版，在支持 WebGL 2 的桌面 Chrome 或 Edge 打开。源码构建使用 Node.js 22+，依次执行 `npm ci`、`npm run build`，打开 `output/Highwire.html`。已安装 Chrome 时可用 `npm test` 检查跌落、回看、重置和语言切换。重新计算[反馈参数](design.py)才需要 `requirements.txt` 中的 Python 依赖。
+[G1 构建与验证](g1/README.md) · 下载 ENDO-01 离线版，在支持 WebGL 2 的桌面 Chrome 或 Edge 打开。源码构建使用 Node.js 22+，依次执行 `npm ci`、`npm run build`，打开 `output/Highwire.html`。已安装 Chrome 时可用 `npm test` 检查跌落、回看、重置和语言切换。重新计算[反馈参数](design.py)才需要 `requirements.txt` 中的 Python 依赖。
 
 ### 致谢
 

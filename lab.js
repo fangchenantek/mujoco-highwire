@@ -1,29 +1,24 @@
 import './locale.js'
 import {flightRecorder} from './flight.js'
 import * as T from 'three'
-import load from '@mujoco/mujoco'
-import wasmBinary from '@mujoco/mujoco/mujoco.wasm'
-import xml from './balance.xml'
-import config from './feedback.json'
-import {Balance} from './physics.js'
 import {buildPole,wire} from './rig.js'
-import {endo} from './endo.js'
 import {toys} from './toys.js'
 import {airflow} from './airflow.js'
 import {labScene} from './scene.js'
 import {instruments,annotations,part} from './instruments.js'
 const $=id=>document.getElementById(id)
 const V=T.Vector3,{sin,cos,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n))
-async function start(){
- const s=new Balance(await load({wasmBinary}),xml,config)
+export async function start(s,create){
+ const config=s.config
+ if(config.g1)$('power').value=s.strength
  const flight=flightRecorder(s)
  const cvs=$('screen'),renderer=new T.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.035,190)
- const walker=await endo(scene,buildPole(scene),wire(scene))
+ const walker=await create(scene,buildPole(scene,config.g1?.245:.455),wire(scene))
  walker.rod.traverse(o=>{if(o.isMesh)o.castShadow=true})
- const shadow=labScene(scene,renderer,config.groundY),flow=airflow(scene),objects=toys(scene,s)
+ const shadow=labScene(scene,renderer,config.groundY,config.g1),flow=airflow(scene),objects=toys(scene,s)
  const meters=instruments(s),tags=annotations(s,cam)
- const params=[[.72,.31,4.65],[0,.05,4.55],[Math.PI/2,.12,4.9],[1.27,.14,49]]
+ const params=config.g1?[[.67,.25,3.42],[0,.03,3.52],[Math.PI/2,.12,3.6],[1.27,.14,49]]:[[.72,.31,4.65],[0,.05,4.55],[Math.PI/2,.12,4.9],[1.27,.14,49]]
  let view=0,[a,e,d]=params[0],w,h,drag,manual=false
  const look=new V(),target=new V(),ray=new T.Raycaster()
  const size=()=>{
@@ -69,6 +64,10 @@ async function start(){
    tags(w,h,view===3,s)
    const watching=!!flight.frame()
    meters.draw(watching?s:null)
+   if(config.g1){
+     $('travel').textContent=((s.d.qpos[2]-config.q[2])*100).toFixed(1)+' cm'
+     $('gripError').textContent=s.release?'—':(1000*Math.max(...s.graspErrors)).toFixed(2)+' mm'
+   }
    const tracking=watching||falling&&(!down||s.time-s.touchTime<.8)
    $('fallMeter').hidden=!tracking
    if(tracking){
@@ -202,4 +201,3 @@ async function start(){
  }
  render();$('loading').remove();requestAnimationFrame(tick)
 }
-start().catch(error=>{console.error(error);$('loading').textContent='载入失败 · '+error.message})

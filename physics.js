@@ -3,7 +3,7 @@ import {Recovery} from './recovery.js'
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
 const deg=180/Math.PI
 export class Balance {
-  constructor(mj,xml,config){
+  constructor(mj,xml,config,Controller=Recovery){
     this.mj=mj
     this.model=mj.MjModel.from_xml_string(xml)
     this.d=new mj.MjData(this.model)
@@ -12,17 +12,17 @@ export class Balance {
     this.assist=true
     this.breeze=false
     this.dropPole=true
-    this.strength=55
+    this.strength=config.g1?20:55
     this.throwSpeed=10
     this.windPower=6
     this.direction=0
     this.randomWind=false
     const b=config.bodies
-    this.windShares=[[b.Spine,.7],[b.Head,.14],[b.Hips,.16]]
+    this.windShares=config.g1?[[b.Spine,.84],[b.Hips,.16]]:[[b.Spine,.7],[b.Head,.14],[b.Hips,.16]]
     this.names=Object.fromEntries(Object.entries(b).map(([name,id])=>[id,name]))
     this.slots=config.slots.map(s=>({...s}))
     this.byId=Object.fromEntries(this.slots.map(s=>[s.id,s]))
-    this.motion=new Recovery(this)
+    this.motion=new Controller(this)
     this.speed=1
     this.reset()
   }
@@ -215,16 +215,42 @@ export class Balance {
     if(this.release)return d.subtree_com[3*c.bodies.Hips+axis]
     return ((c.mass-c.pole.mass)*d.subtree_com[3*c.bodies.Hips+axis]+c.pole.mass*d.xipos[3*c.rod+axis])/c.mass
   }
-  solve(){this.mj.mj_step(this.model,this.d)}
+  solve(){
+    const {model,d,mj}=this
+    // A retained pole can strike first and transfer its impulse through both
+    // wrists. Resolve the approach and impact without changing the 500 Hz clock.
+    if(this.config.g1&&this.fallTime!==null&&
+       (d.qpos[1]<-18.5||d.qpos[37]<-17.9)&&
+       (this.touchTime===null||this.time-this.touchTime<.32)){
+      const opt=model.opt
+      try{
+        opt.timestep=this.dt/6
+        for(let k=0;k<6;k++){
+          const vy=d.qvel[1]
+          mj.mj_step(model,d)
+          this.ground(1/6,this.time+(k+1)*this.dt/6)
+          if(this.touchTime!==null&&this.impactSpeed===null)this.impactSpeed=-vy
+        }
+      }finally{opt.timestep=this.dt;opt.delete()}
+      return true
+    }
+    mj.mj_step(model,d)
+    return false
+  }
   // Includes the free pole, wrists, warm start, welds, time and projectiles.
   posture(){
     const i=this.config.chest*9,r=this.d.xmat
+    if(this.config.g1){
+      const x=r[i+3],y=r[i+4],z=r[i+5]
+      if(Math.abs(z)>=Math.max(Math.abs(x),Math.abs(y)))return z>0?'躯干直立':'躯干倒置'
+      return Math.abs(y)>Math.abs(x)?'侧卧':x>0?'仰卧':'俯卧'
+    }
     const x=r[i+3],y=r[i+4],z=r[i+5]
     if(Math.abs(z)>=Math.max(Math.abs(x),Math.abs(y)))return z>0?'仰卧':'俯卧'
     if(Math.abs(x)>Math.abs(y))return '侧卧'
     return y>0?'躯干直立':'躯干倒置'
   }
-  ground(){
+  ground(fraction=1,at=this.time){
     const {model,d,config:c}=this
     const contacts=d.contact
     let load=0
@@ -243,20 +269,29 @@ export class Balance {
     this.groundForce=load
     this.groundPeak=Math.max(this.groundPeak,load)
     if(load>0&&this.touchTime===null){
-      this.touchTime=this.time
+      this.touchTime=at
       this.firstContact=this.groundParts[0]
     }
     if(this.touchTime===null)return
     let quiet=load>200&&Math.hypot(...d.qvel.subarray(0,3))<.045
-    for(let i=3;i<c.joints['bank.L'].v+1;i++)if(Math.abs(d.qvel[i])>.28)quiet=false
-    this.restTicks=quiet?this.restTicks+1:0
+    for(let i=3;i<6+model.nu;i++)if(Math.abs(d.qvel[i])>.28)quiet=false
+    this.restTicks=quiet?this.restTicks+fraction:0
     if(this.restTicks*this.dt>.55){
       this.done=this.pause=true
     }
   }
   // 侧向反馈与各关节的姿势伺服并行，只向电机写入力矩。
+  tiltAngle(){
+    const r=this.d.xmat,i=this.config.chest*9+(this.config.g1?2:1)
+    return Math.atan2(-r[i],r[i+3])
+  }
   control(){
     const {d,config:c}=this
+    if(c.g1){
+      if(this.fallTime===null)this.motion.control()
+      else d.ctrl.fill(0)
+      return {tilt:Math.asin(clamp(d.xmat[9*c.rod+3],-1,1)),rate:d.qvel[40]}
+    }
     const p=d.qpos,v=d.qvel
     // 从自由基座的四元数中取横滚角，估算支撑点侧偏。
     const roll=2*Math.atan2(p[6],p[3])
@@ -298,17 +333,17 @@ export class Balance {
     this.applyWind()
     this.applyPushes()
     const vy=v[1]
-    this.solve()
+    const sampledGround=this.solve()
     this.ticks++
     const hit=this.inFlight&&this.impacts()
     if(hit||this.ticks%10===0)this.sampleLoads()
     if(!Number.isFinite(p[1]) || Math.abs(this.time-d.time)>.01)throw Error('物理求解异常，请重新加载实验')
-    const angle=(2*Math.atan2(p[6],p[3])+p[7])*deg
+    const angle=this.config.g1?this.tiltAngle()*deg:(2*Math.atan2(p[6],p[3])+p[7])*deg
     const soles=d.sensordata
     const support=soles[0]+soles[1]
 
     if(this.fallTime===null&&support>=10)this.lastSupport=this.time
-    if(this.fallTime===null && p[1]<-.18 && support<10){
+    if(this.fallTime===null && (this.config.g1?(p[1]<.50&&support<10||p[1]<.28):p[1]<-.18&&support<10)){
       this.fallTime=this.time
       this.motion.step=null
       this.motion.poleTorque=0
@@ -318,7 +353,7 @@ export class Balance {
     if(this.defending){
       this.peak=Math.max(this.peak,Math.abs(angle))
       const stable=!this.motion.step&&this.time-this.lastPush>.46 && Math.abs(angle)<2+Math.min(7,Math.abs(this.wind)*1.42) && Math.abs(tilt)<.094+Math.min(.36,Math.abs(this.wind)*.085) &&
-        Math.abs(v[5])<.065 && Math.abs(v[6])<.14 && Math.abs(rate)<.23 && support>700 && p[1]>.87
+        Math.abs(v[this.config.g1?3:5])<.065 && Math.abs(v[this.config.g1?19:6])<.14 && Math.abs(rate)<.23 && support>(this.config.g1?215:700) && p[1]>(this.config.g1?.67:.87)
       this.settled=stable?this.settled+1:0
       if(this.settled*this.dt>=.40){
         this.defending=false
@@ -327,7 +362,7 @@ export class Balance {
       }
     }
     if(this.fallTime!==null){
-      this.ground()
+      if(!sampledGround)this.ground()
       if(this.touchTime!==null&&this.impactSpeed===null)this.impactSpeed=-vy
       if(this.done){this.restPose=this.posture();this.sampleLoads()}
     }
@@ -345,8 +380,8 @@ export class Balance {
   update(){
     const {mj,model,d,config:c}=this
     mj.mj_forward(model,d)
-    const b=d.xmat,i=9*c.chest
-    this.angle=Math.atan2(-b[i+1],b[i+4])
+    const b=d.xmat
+    this.angle=this.tiltAngle()
     this.bar=Math.asin(clamp(b[c.rod*9+3],-1,1))
     this.height=d.qpos[1]
     this.loads=Array.from(d.sensordata)
@@ -360,7 +395,7 @@ export class Balance {
       return {x:d.xpos[k],y:d.xpos[k+1],z:d.xpos[k+2],load:this.loads[i]}
     })
     this.mode=this.done?'fallen':this.touchTime!==null?'impact':this.fallTime!==null?'falling':
-      this.pause?'paused':(Math.abs(this.angle)>.53||this.height<.782)?'tipping':
+      this.pause?'paused':(Math.abs(this.angle)>.53||this.height<(c.g1?.59:.782))?'tipping':
       this.force?'pushed':this.defending?'balancing':this.time-this.lastRescue<1.8?'recovered':'standing'
   }
   read(){
@@ -371,7 +406,7 @@ export class Balance {
         [name,{degrees:this.d.qpos[j.q]*deg,torque:this.d.actuator_force[j.u]}])),
       position:Array.from(this.d.qpos.subarray(0,3)),center:this.center,angle:-this.angle*deg,
       pole:this.bar*deg,gripErrorM:this.graspErrors,handTorque:this.motion.poleTorque,
-      waist:this.d.qpos[7]*deg,soleForces:this.loads,
+      waist:this.d.qpos[this.config.g1?20:7]*deg,soleForces:this.loads,
       torque:Array.from(this.d.actuator_force),strength:this.strength,push:this.force,
       target:this.lastPart,impact:this.impact,windVector:[this.wind,this.windZ],windN:this.windN,heading:this.heading,
       randomWind:this.randomWind,windPower:this.windPower,parts:this.parts,mu:this.mu,

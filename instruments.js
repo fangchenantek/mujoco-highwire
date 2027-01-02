@@ -2,7 +2,7 @@ import * as T from 'three'
 const $=id=>document.getElementById(id),deg=180/Math.PI
 export const part=n=>{if(!n)return '—'
  const [a,s]=n.split('.')
- return (s==='R'?'右':s==='L'?'左':'')+({Arm:'上臂',Forearm:'前臂',Wrist:'手',Head:'头部',Spine:'躯干',Hips:'骨盆',Thigh:'大腿',Shin:'小腿',Boot:'脚',Pole:'平衡杆'}[a]||a)
+ return (s==='R'?'右':s==='L'?'左':'')+({Hip:'髋部',HipRoll:'髋侧摆',Ankle:'脚踝',WaistYaw:'腰旋转',WaistRoll:'腰侧摆',Shoulder:'肩部',ShoulderRoll:'肩侧摆',WristRoll:'腕旋转',WristPitch:'腕俯仰',Arm:'上臂',Forearm:'前臂',Wrist:'手',Head:'头部',Spine:'躯干',Hips:'骨盆',Thigh:'大腿',Shin:'小腿',Boot:'脚',Pole:'平衡杆'}[a]||a)
 }
 const val=(id,x)=>{if($(id).textContent!==x)$(id).textContent=x}
 function chart(id,rows,col,range){
@@ -35,7 +35,7 @@ export function instruments(sim){
    if(!impact&&s.touchTime!==null){log('触地 · '+part(s.firstContact),s.touchTime);impact=true}
    const d=s.d,m=d.xmat,i=9*s.config.chest,r=9*s.config.rod
    if(rows.length>=90000)rows.splice(0,3000)
-   rows.push([s.time,Math.atan2(m[i+1],m[i+4])*deg,Math.asin(Math.max(-1,Math.min(1,m[r+3])))*deg,d.sensordata[1],d.sensordata[0],s.systemCOM(1)-s.config.groundY,d.qvel[1],s.wind,s.windZ,s.force,s.mu,s.groundForce,s.groundPeak,...d.actuator_force])
+   rows.push([s.time,-s.tiltAngle()*deg,Math.asin(Math.max(-1,Math.min(1,m[r+3])))*deg,d.sensordata[1],d.sensordata[0],s.systemCOM(1)-s.config.groundY,d.qvel[1],s.wind,s.windZ,s.force,s.mu,s.groundForce,s.groundPeak,...d.actuator_force])
  }
  $('save').onclick=()=>{
    const cols=['t_s','tilt_deg','rod_deg','left_N','right_N','com_m','pelvis_m_s','wind_x_N','wind_z_N','push_N','mu','floor_N','peak_floor_N',...Object.keys(sim.config.joints).map(k=>k+'_Nm')]
@@ -76,7 +76,7 @@ export function instruments(sim){
      draw.width=$('data').clientWidth;last=s.ticks
      const slice=(record?rows.filter(r=>r[0]<=s.time):rows).slice(-301),tilt=Math.ceil(slice.reduce((m,r)=>Math.max(m,Math.abs(r[1]),Math.abs(r[2])),10)/10)*10
      chart('angles',slice,1,[-tilt,tilt])
-     chart('loads',slice,3,[0,Math.ceil(slice.reduce((m,r)=>Math.max(m,r[3],r[4]),1200)/400)*400])
+     chart('loads',slice,3,[0,Math.ceil(slice.reduce((m,r)=>Math.max(m,r[3],r[4]),s.config.g1?400:1200)/400)*400])
    }
  }
  const checkpoint=()=>({rows:rows.slice(),events:events.slice(),last,step,loss,impact})

@@ -19,9 +19,13 @@ export function flightRecorder(sim){
       'groundForce','groundPeak','firstContact','impactSpeed','groundParts'])f[k]=sim[k]
     f.center=[0,1,2].map(i=>sim.systemCOM(i))
     f.loads=Array.from(sim.d.sensordata)
+    f.graspErrors=sim.config.pole.sites.map(([a,b])=>{
+      const x=sim.d.site_xpos
+      return Math.hypot(...[0,1,2].map(i=>x[3*a+i]-x[3*b+i]))
+    })
     f.parts=sim.parts.map(row=>({...row}))
     const R=f.d.xmat,i=sim.config.chest*9
-    f.angle=Math.atan2(-R[i+1],R[i+4])
+    f.angle=f.tiltAngle()
     f.bar=Math.asin(Math.max(-1,Math.min(1,R[9*sim.config.rod+3])))
     f.mode=f.touchTime!==null?'impact':f.fallTime!==null?'falling':'tipping'
     f.restPose=''

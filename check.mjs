@@ -17,6 +17,18 @@ try{
  const url=process.env.TEST_URL||pathToFileURL('output/Highwire.html').href
  await p.goto(url+'?lang=en',{timeout:180000})
  await p.waitForFunction(()=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).mode,null,{timeout:40000})
+ const g1=await p.locator('#gripError').count()
+ if(g1){
+   assert.equal((await state()).torque.length,29)
+   await p.evaluate(()=>{window.advanceTime(0);document.querySelector('#reset').click()
+     window.advanceTime(300);document.querySelector('#forward').click();window.advanceTime(900)})
+   const mid=await state()
+   assert(mid.feet.some(f=>f.load<1&&f.y>.042))
+   await snap('g1-step')
+   await p.evaluate(()=>window.advanceTime(4200))
+   assert.equal((await state()).steps,2)
+   await p.evaluate(()=>{document.querySelector('#reset').click();window.advanceTime(300)})
+ }
  await snap('highwire')
  await p.evaluate(()=>{window.advanceTime(0);document.querySelector('#reset').click();window.advanceTime(500);document.querySelector('#drop').click();window.advanceTime(1400)})
  await snap('flight')

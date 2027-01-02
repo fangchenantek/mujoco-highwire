@@ -106,3 +106,10 @@ html:lang(en) header{gap:10px}
 html:lang(en) aside button{font-size:12px;padding-inline:6px}
 @media(max-width:1140px){header strong{display:none}}
 @media(max-width:720px){header{gap:4px}header button{padding:0 6px}#lang{display:block;font-size:11px}}
+
+#switchRobot{color:#61e5d4;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;padding:5px 9px;border:1px solid #35817e;border-radius:5px}
+#switchRobot:hover{background:#184644}
+@media(max-width:1280px){header strong{display:none}}
+@media(max-width:720px){#switchRobot{font-size:11px;padding:4px 5px}}
+@media(max-width:540px){.brand{display:none}header .transport{margin-left:auto}header .transport button,#labShell header button{padding:0 3px}}
+@media(max-width:355px){#step{display:none}}

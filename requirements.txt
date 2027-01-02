@@ -1,3 +1,4 @@
 # Optional tooling for regenerating the physical model and LQR gains.
 mujoco==3.15.0
 numpy==2.2.6
+scipy==1.14.1
